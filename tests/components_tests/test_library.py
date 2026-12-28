@@ -127,3 +127,29 @@ def test_numpy_points_become_a_vtk_line_and_a_matrix_moves_it(library: Component
     evaluator.evaluate()
     moved = evaluator.get_result(move.id).outputs['output']
     np.testing.assert_allclose(moved.GetBounds(), (10, 12, 0, 0, 5, 7))
+
+
+def test_transform_scales_then_turns_then_moves(library: ComponentLibrary):
+    graph = Graph()
+    line = graph.add_node(library.get_component('vtk.vtkLineSource'))
+    line.values.update(Point1=[0.0, 0.0, 0.0], Point2=[1.0, 0.0, 0.0])
+    transform = graph.add_node(library.get_component('vtk.vtkTransform'))
+    transform.values.update(Translate=[10.0, 0.0, 0.0], RotateZ=90.0, Scale=[3.0, 1.0, 1.0])
+    move = graph.add_node(library.get_component('vtk.vtkTransformFilter'))
+    graph.add_wire(source=line.id, source_port='output', target=move.id, target_port='input')
+    graph.add_wire(
+        source=transform.id, source_port='function', target=move.id, target_port='Transform'
+    )
+    evaluator = GraphEvaluator(graph)
+    evaluator.evaluate()
+    moved = evaluator.get_result(move.id).outputs['output']
+    np.testing.assert_allclose(moved.GetPoint(1), (10, 3, 0), atol=1e-6)
+
+
+def test_untouched_transform_changes_nothing(library: ComponentLibrary):
+    component = library.get_component('vtk.vtkTransform')
+    defaults = {port.name: port.default for port in component.inputs}
+    assert defaults['Scale'] == [1.0, 1.0, 1.0]
+    assert defaults['Translate'] == [0.0, 0.0, 0.0]
+    (transform,) = component.run({name: value for name, value in defaults.items() if value})
+    assert transform.TransformPoint(1.0, 2.0, 3.0) == (1.0, 2.0, 3.0)

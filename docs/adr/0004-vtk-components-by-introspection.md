@@ -16,13 +16,15 @@ VTK has hundreds of sources and filters, and more with each release. NumPy has h
 - Every run creates a new VTK object, so runs share nothing.
 - `numpy_components.py` does the same for NumPy's functions, from their signatures.
 - The package has no components that wrap VTK or NumPy. Its own ones only give or show values: sliders, a toggle, a vector and a panel.
+- Transforms and implicit functions also get an input per method that takes only numbers, such as `RotateZ`, `Translate` and `Scale` of `vtkTransform`. They run in the order of VTK's headers, so a transform scales first, then turns, then moves. Filters don't get them: there, such methods mostly edit lists, such as `DeleteSeed`.
 - A setting that takes `vtkPoints` or a `vtkMatrix4x4` takes a NumPy array, so that NumPy's results can go into VTK. This is one rule for every class, not a component.
 - What the scan can't reach is solved in the scan, for all classes at once, or by a user's own `@component`.
 
 ## Consequences
 
 - Upgrading VTK brings its new classes, and can rename or remove components that saved graphs use.
-- Names, defaults and messages are those of VTK. Methods outside `Set`/`Get` pairs are out of reach, such as `vtkTransform.RotateZ`: moving and turning geometry takes a 4 × 4 matrix.
+- Names, defaults and messages are those of VTK. Other methods outside `Set`/`Get` pairs are out of reach.
+- Another order of moving and turning takes two `vtkTransformFilter` nodes in a row, or a 4 × 4 matrix.
 - VTK's results can't go back into NumPy, and classes that only measure, such as `vtkMassProperties`, are left out, as they have no output.
 - Classes that VTK deprecates are left out.
 

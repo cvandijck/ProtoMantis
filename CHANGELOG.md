@@ -13,7 +13,7 @@ links at the end of the file.
 ## [Unreleased]
 ### Added
 - A web app to design geometry with a graph of components: a canvas, a panel for the selected node and a live 3D view, in a dark and a light theme.
-- Components straight from NumPy's functions and VTK's sources, filters and functions, with sliders and a panel for values. NumPy arrays go into the VTK settings that take points or a matrix.
+- Components straight from NumPy's functions and VTK's sources, filters and functions, with sliders and a panel for values. NumPy arrays go into the VTK settings that take points or a matrix, and `vtkTransform` moves, turns and scales.
 - `--components` adds your own Python functions and classes, marked with `@component`.
 - Lists run a node once per item.
 - Undo and redo, saving and opening graphs as JSON, and three examples.

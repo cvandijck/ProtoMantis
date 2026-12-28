@@ -47,6 +47,7 @@ _MAX_SHOWN_PROPERTIES = 8
 _MAX_SLIDER_LIMIT = 1e6
 
 _SETTER_SIGNATURE = re.compile(r'^Set\w+\(self,\s*(?P<parameters>.*?)\)\s*->', re.DOTALL)
+_METHOD_SIGNATURE = re.compile(r'^\w+\(self,\s*(?P<parameters>.*?)\)\s*->\s*None', re.DOTALL)
 _TEXT_PROPERTY = re.compile(r'(Name|Text|String|Prefix|Pattern)$')
 
 
@@ -150,10 +151,11 @@ def _build_component(component_id: str, vtk_class: type, category: str) -> Compo
 
     def run(arguments: Mapping[str, Any]) -> tuple[Any, ...]:
         instance = vtk_class()
-        for name, value in arguments.items():
+        # In the order of the properties, as the methods come after the settings
+        for name, item in properties.items():
             # A setter can have side effects: leave a property at its default alone
-            if name in properties and not _is_same(value, properties[name].port.default):
-                properties[name].set_value(instance, value)
+            if name in arguments and not _is_same(arguments[name], item.port.default):
+                item.set_value(instance, arguments[name])
         if not is_algorithm:
             return (instance,)
         with catch_vtk_errors(instance):
@@ -246,6 +248,8 @@ def _find_properties(vtk_class: type) -> dict[str, _Property]:
             properties[port.name] = _Property(
                 port=port, set_value=_build_setter(instance=instance, name=name, port=port)
             )
+    if base_class is not vtkAlgorithm:
+        properties |= _find_number_methods(vtk_class)
     if hasattr(vtk_class, 'SetNumberOfContours') and hasattr(vtk_class, 'SetValue'):
         port = InputPort(
             name='ContourValues',
@@ -263,6 +267,46 @@ def _find_properties(vtk_class: type) -> dict[str, _Property]:
             port = replace(item.port, is_shown=is_shown)
             properties[name] = _Property(port=port, set_value=item.set_value)
     return properties
+
+
+def _find_number_methods(vtk_class: type) -> dict[str, _Property]:
+    """The methods that change an instance by numbers alone, such as ``RotateZ`` of a transform.
+
+    They keep the order of VTK's headers. For a transform that is moving, turning and scaling, which
+    VTK applies to geometry the other way round: it is scaled in place, turned and then moved.
+    """
+    names = [
+        name
+        for owner in vtk_class.__mro__
+        if issubclass(owner, _FUNCTION_CLASSES)
+        for name in vars(owner)
+        if not name.startswith(('Set', 'Get', '_'))
+    ]
+    instance = vtk_class()
+    methods = {}
+    for name in dict.fromkeys(names):
+        documentation = getattr(vtk_class, name).__doc__ or ''
+        parameter_types = _parse_parameter_types(_METHOD_SIGNATURE.match(documentation))
+        if not parameter_types or set(parameter_types) != {'float'}:
+            continue
+
+        # What changes nothing: the scale that a new transform has, or else no distance or angle
+        num_parameters = len(parameter_types)
+        get_neutral = getattr(instance, f'Get{name}', None)
+        neutral = [0.0] * num_parameters if get_neutral is None else list(get_neutral())
+        kind = {1: PortKind.NUMBER, 3: PortKind.VECTOR}.get(num_parameters, PortKind.ARRAY)
+        port = InputPort(
+            name=name,
+            type=PortType(kind),
+            default=neutral[0] if kind is PortKind.NUMBER else neutral,
+            description=_get_description(documentation),
+        )
+        methods[name] = _Property(port=port, set_value=partial(_call_with_numbers, name))
+    return methods
+
+
+def _call_with_numbers(method_name: str, instance: Any, value: Any) -> None:
+    getattr(instance, method_name)(*np.ravel(value).tolist())
 
 
 def _build_points(array: np.ndarray) -> vtkCommonCore.vtkPoints:
@@ -325,8 +369,7 @@ def _build_property_port(vtk_class: type, instance: Any, name: str) -> InputPort
     parameter_types = _find_parameter_types(vtk_class, name)
     if not parameter_types:
         return None
-    documentation = getattr(vtk_class, f'Set{name}').__doc__ or ''
-    description = ' '.join(documentation.rpartition('\n\n')[0].rpartition('\n\n')[2].split())
+    description = _get_description(getattr(vtk_class, f'Set{name}').__doc__ or '')
 
     if len(parameter_types) == 1 and parameter_types[0] in _ARRAY_BUILDERS:
         return InputPort(name=name, type=PortType(PortKind.ARRAY), description=description)
@@ -362,13 +405,22 @@ def _build_property_port(vtk_class: type, instance: Any, name: str) -> InputPort
 
 def _find_parameter_types(vtk_class: type, name: str) -> list[str]:
     """The types that a property's setter takes, as its documentation names them."""
-    match = _SETTER_SIGNATURE.match(getattr(vtk_class, f'Set{name}').__doc__ or '')
+    documentation = getattr(vtk_class, f'Set{name}').__doc__ or ''
+    return _parse_parameter_types(_SETTER_SIGNATURE.match(documentation))
+
+
+def _parse_parameter_types(match: re.Match[str] | None) -> list[str]:
     if match is None:
         return []
     return [
         parameter.rpartition(':')[2].strip()
         for parameter in re.split(r',\s*(?=\w+:)', match['parameters'])
     ]
+
+
+def _get_description(documentation: str) -> str:
+    """What the documentation of a method says after its signatures, on one line."""
+    return ' '.join(documentation.partition('\n\n')[2].split())
 
 
 def _find_function_class(type_name: str) -> type | None:
