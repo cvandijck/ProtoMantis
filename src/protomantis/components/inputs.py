@@ -1,10 +1,8 @@
 """Components that start a graph with a value, and the panel that shows one."""
 
-from typing import Annotated, Any
+from typing import Any
 
-import numpy as np
-
-from protomantis.components.python_components import Limits, component
+from protomantis.components.python_components import component
 
 CATEGORY = 'Inputs'
 
@@ -33,33 +31,6 @@ def toggle(value: bool = True) -> bool:
 def vector(x: float = 0.0, y: float = 0.0, z: float = 1.0) -> tuple[float, float, float]:
     """A direction or a point, from its coordinates."""
     return x, y, z
-
-
-@component(category=CATEGORY, icon='mdi-dots-horizontal')
-def series(
-    start: float = 0.0, step: float = 1.0, count: Annotated[int, Limits(1, 100)] = 10
-) -> np.ndarray:
-    """Numbers with the same step between them."""
-    return start + step * np.arange(count)
-
-
-@component(category=CATEGORY, icon='mdi-arrow-expand-horizontal', name='Range')
-def number_range(
-    start: float = 0.0, end: float = 1.0, count: Annotated[int, Limits(1, 100)] = 10
-) -> np.ndarray:
-    """Numbers spread evenly from start to end, both included."""
-    return np.linspace(start, end, count)
-
-
-@component(category=CATEGORY, icon='mdi-dice-multiple-outline')
-def random_numbers(
-    minimum: float = 0.0,
-    maximum: float = 1.0,
-    count: Annotated[int, Limits(1, 100)] = 10,
-    seed: Annotated[int, Limits(0, 100)] = 0,
-) -> np.ndarray:
-    """Random numbers; the same seed gives the same numbers."""
-    return np.random.default_rng(seed).uniform(minimum, maximum, count)
 
 
 @component(category=CATEGORY, icon='mdi-text-box-outline', widget='panel')

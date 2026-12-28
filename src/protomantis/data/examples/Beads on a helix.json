@@ -6,7 +6,7 @@
       "id": "n1",
       "component": "inputs.integer_slider",
       "x": 0.0,
-      "y": 60.0,
+      "y": 100.0,
       "values": {
         "value": 40,
         "minimum": 5,
@@ -16,80 +16,108 @@
     },
     {
       "id": "n2",
-      "component": "points.helix_points",
+      "component": "numpy.linspace",
       "x": 230.0,
-      "y": 0.0,
+      "y": 100.0,
       "values": {
-        "radius": 1.5,
-        "height": 5.0,
-        "turns": 3.0
+        "start": "0",
+        "stop": "18.85"
       },
       "is_previewed": false
     },
     {
       "id": "n3",
-      "component": "inputs.number_range",
-      "x": 230.0,
-      "y": 190.0,
-      "values": {
-        "end": 18.85
-      },
+      "component": "numpy.cos",
+      "x": 460.0,
+      "y": 0.0,
+      "values": {},
       "is_previewed": false
     },
     {
       "id": "n4",
       "component": "numpy.sin",
       "x": 460.0,
-      "y": 190.0,
+      "y": 90.0,
       "values": {},
       "is_previewed": false
     },
     {
       "id": "n5",
       "component": "numpy.multiply",
-      "x": 690.0,
-      "y": 190.0,
+      "x": 460.0,
+      "y": 180.0,
       "values": {
-        "x2": "0.08"
+        "x2": "0.25"
       },
       "is_previewed": false
     },
     {
       "id": "n6",
-      "component": "numpy.add",
-      "x": 920.0,
-      "y": 190.0,
-      "values": {
-        "x2": "0.14"
-      },
-      "is_previewed": false
-    },
-    {
-      "id": "n7",
-      "component": "geometry.sphere",
-      "x": 1150.0,
-      "y": 60.0,
-      "values": {
-        "resolution": 20
-      },
-      "is_previewed": true
-    },
-    {
-      "id": "n8",
-      "component": "geometry.polyline",
-      "x": 460.0,
-      "y": 0.0,
+      "component": "numpy.column_stack",
+      "x": 690.0,
+      "y": 90.0,
       "values": {},
       "is_previewed": false
     },
     {
-      "id": "n9",
-      "component": "geometry.tube",
+      "id": "n7",
+      "component": "numpy.multiply",
       "x": 690.0,
       "y": 0.0,
       "values": {
-        "radius": 0.025
+        "x2": "0.06"
       },
+      "is_previewed": false
+    },
+    {
+      "id": "n8",
+      "component": "numpy.add",
+      "x": 920.0,
+      "y": 0.0,
+      "values": {
+        "x2": "0.12"
+      },
+      "is_previewed": false
+    },
+    {
+      "id": "n9",
+      "component": "vtk.vtkSphereSource",
+      "x": 1150.0,
+      "y": 0.0,
+      "values": {
+        "ThetaResolution": 20,
+        "PhiResolution": 20
+      },
+      "shown_inputs": [
+        "Center",
+        "Radius"
+      ],
+      "is_previewed": true
+    },
+    {
+      "id": "n10",
+      "component": "vtk.vtkLineSource",
+      "x": 920.0,
+      "y": 130.0,
+      "values": {},
+      "shown_inputs": [
+        "Points"
+      ],
+      "is_previewed": false
+    },
+    {
+      "id": "n11",
+      "component": "vtk.vtkTubeFilter",
+      "x": 1150.0,
+      "y": 130.0,
+      "values": {
+        "Radius": 0.025,
+        "NumberOfSides": 8
+      },
+      "shown_inputs": [
+        "Radius",
+        "input"
+      ],
       "is_previewed": true
     }
   ],
@@ -98,55 +126,79 @@
       "source": "n1",
       "source_port": "result",
       "target": "n2",
-      "target_port": "count"
+      "target_port": "num"
     },
     {
-      "source": "n1",
+      "source": "n2",
       "source_port": "result",
       "target": "n3",
-      "target_port": "count"
+      "target_port": "x"
     },
     {
-      "source": "n3",
+      "source": "n2",
       "source_port": "result",
       "target": "n4",
       "target_port": "x"
     },
     {
-      "source": "n4",
+      "source": "n2",
       "source_port": "result",
       "target": "n5",
       "target_port": "x1"
     },
     {
+      "source": "n3",
+      "source_port": "result",
+      "target": "n6",
+      "target_port": "tup"
+    },
+    {
+      "source": "n4",
+      "source_port": "result",
+      "target": "n6",
+      "target_port": "tup"
+    },
+    {
       "source": "n5",
       "source_port": "result",
       "target": "n6",
+      "target_port": "tup"
+    },
+    {
+      "source": "n3",
+      "source_port": "result",
+      "target": "n7",
       "target_port": "x1"
     },
     {
-      "source": "n2",
+      "source": "n7",
       "source_port": "result",
-      "target": "n7",
-      "target_port": "center"
+      "target": "n8",
+      "target_port": "x1"
     },
     {
       "source": "n6",
       "source_port": "result",
-      "target": "n7",
-      "target_port": "radius"
-    },
-    {
-      "source": "n2",
-      "source_port": "result",
-      "target": "n8",
-      "target_port": "points"
+      "target": "n9",
+      "target_port": "Center"
     },
     {
       "source": "n8",
       "source_port": "result",
       "target": "n9",
-      "target_port": "lines"
+      "target_port": "Radius"
+    },
+    {
+      "source": "n6",
+      "source_port": "result",
+      "target": "n10",
+      "target_port": "Points"
+    },
+    {
+      "source": "n10",
+      "source_port": "output",
+      "target": "n11",
+      "target_port": "input"
     }
   ]
 }

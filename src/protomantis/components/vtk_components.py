@@ -15,9 +15,11 @@ from typing import Any
 
 import numpy as np
 from vtkmodules import vtkCommonCore, vtkCommonDataModel
+from vtkmodules.util.numpy_support import numpy_to_vtk
 from vtkmodules.vtkCommonComputationalGeometry import vtkParametricFunction
 from vtkmodules.vtkCommonDataModel import vtkDataObject, vtkDataSet, vtkImplicitFunction
 from vtkmodules.vtkCommonExecutionModel import vtkAlgorithm
+from vtkmodules.vtkCommonMath import vtkMatrix4x4
 from vtkmodules.vtkCommonTransforms import vtkAbstractTransform
 
 from protomantis.graph.component import Component, InputPort, OutputPort
@@ -237,7 +239,7 @@ def _find_properties(vtk_class: type) -> dict[str, _Property]:
     for name in names:
         # "SetScaleModeToScaleByScalar" is a choice of "SetScaleMode"
         is_choice = any(other != name and name.startswith(f'{other}To') for other in names)
-        if is_choice or name.startswith(('Input', 'Output', 'Source')):
+        if is_choice or name.startswith(('Input', 'Output', 'SourceConnection', 'SourceData')):
             continue
         port = _build_property_port(vtk_class=vtk_class, instance=instance, name=name)
         if port is not None:
@@ -263,8 +265,31 @@ def _find_properties(vtk_class: type) -> dict[str, _Property]:
     return properties
 
 
+def _build_points(array: np.ndarray) -> vtkCommonCore.vtkPoints:
+    points = vtkCommonCore.vtkPoints()
+    rows = np.asarray(array, dtype=float).reshape(-1, 3)
+    points.SetData(numpy_to_vtk(np.ascontiguousarray(rows), deep=True))
+    return points
+
+
+def _build_matrix(array: np.ndarray) -> vtkMatrix4x4:
+    matrix = vtkMatrix4x4()
+    matrix.DeepCopy(np.asarray(array, dtype=float).reshape(16).tolist())
+    return matrix
+
+
+# The classes that only hold numbers: a property that takes one takes an array in a graph.
+_ARRAY_BUILDERS: dict[str, Callable[[np.ndarray], Any]] = {
+    'vtkPoints': _build_points,
+    'vtkMatrix4x4': _build_matrix,
+}
+
+
 def _build_setter(instance: Any, name: str, port: InputPort) -> Callable[[Any, Any], None]:
     """How to pass a value of a property's port to an instance of the class."""
+    build_from_array = _ARRAY_BUILDERS.get(_find_parameter_types(type(instance), name)[0])
+    if build_from_array is not None:
+        return lambda target, value: getattr(target, f'Set{name}')(build_from_array(value))
     if port.type.kind is PortKind.CHOICE:
         choices = _find_choices(instance=instance, name=name)
         return lambda target, value: getattr(target, choices[value])()
@@ -297,15 +322,14 @@ def _find_choices(instance: Any, name: str) -> dict[str, str]:
 
 def _build_property_port(vtk_class: type, instance: Any, name: str) -> InputPort | None:
     """The input port of a property, or ``None`` if a graph can't give its value."""
-    documentation = getattr(vtk_class, f'Set{name}').__doc__ or ''
-    match = _SETTER_SIGNATURE.match(documentation)
-    if match is None:
+    parameter_types = _find_parameter_types(vtk_class, name)
+    if not parameter_types:
         return None
+    documentation = getattr(vtk_class, f'Set{name}').__doc__ or ''
     description = ' '.join(documentation.rpartition('\n\n')[0].rpartition('\n\n')[2].split())
-    parameter_types = [
-        parameter.rpartition(':')[2].strip()
-        for parameter in re.split(r',\s*(?=\w+:)', match['parameters'])
-    ]
+
+    if len(parameter_types) == 1 and parameter_types[0] in _ARRAY_BUILDERS:
+        return InputPort(name=name, type=PortType(PortKind.ARRAY), description=description)
 
     # An instance of another class, such as the plane of a clip filter
     object_class = _find_function_class(parameter_types[0]) if len(parameter_types) == 1 else None
@@ -334,6 +358,17 @@ def _build_property_port(vtk_class: type, instance: Any, name: str) -> InputPort
     else:
         return None
     return InputPort(name=name, type=port_type, default=default, description=description)
+
+
+def _find_parameter_types(vtk_class: type, name: str) -> list[str]:
+    """The types that a property's setter takes, as its documentation names them."""
+    match = _SETTER_SIGNATURE.match(getattr(vtk_class, f'Set{name}').__doc__ or '')
+    if match is None:
+        return []
+    return [
+        parameter.rpartition(':')[2].strip()
+        for parameter in re.split(r',\s*(?=\w+:)', match['parameters'])
+    ]
 
 
 def _find_function_class(type_name: str) -> type | None:

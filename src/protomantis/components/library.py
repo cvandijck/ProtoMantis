@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
 
-from protomantis.components import geometry, inputs, points
+from protomantis.components import inputs
 from protomantis.components.numpy_components import CATEGORY as NUMPY_CATEGORY
 from protomantis.components.numpy_components import ICON as NUMPY_ICON
 from protomantis.components.numpy_components import find_numpy_components
@@ -113,8 +113,7 @@ def load_module_from_file(path: Path) -> ModuleType:
 def build_library(component_paths: Iterable[Path] = ()) -> ComponentLibrary:
     """Build the library with the components of ``component_paths``: Python files or folders."""
     library = ComponentLibrary()
-    for module, prefix in ((inputs, 'inputs'), (points, 'points'), (geometry, 'geometry')):
-        library.add_module(module=module, prefix=prefix)
+    library.add_module(module=inputs, prefix='inputs')
 
     for path in component_paths:
         files = sorted(path.glob('[!_]*.py')) if path.is_dir() else [path]

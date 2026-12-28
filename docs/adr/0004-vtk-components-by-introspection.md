@@ -1,4 +1,4 @@
-# ADR 0004: VTK components come from introspection
+# ADR 0004: Components use VTK and NumPy directly, by introspection
 
 - **Status:** Accepted
 - **Date:** 2026-12-28
@@ -7,24 +7,28 @@
 
 ## Context
 
-VTK has hundreds of sources and filters, and more with each release. Writing a component for each by hand would never be complete.
+VTK has hundreds of sources and filters, and more with each release. NumPy has hundreds of functions. Writing a component for each by hand would never be complete, and each one written needs its own tests and documentation.
 
 ## Decision
 
 - `vtk_components.py` finds the concrete algorithms, implicit functions, transforms and parametric functions, and reads their input ports, output ports and `Set`/`Get` pairs.
 - A component is built when first used, so the app starts fast.
 - Every run creates a new VTK object, so runs share nothing.
-- Common operations also get a ready-made component in `geometry.py`, with a short name and good defaults.
+- `numpy_components.py` does the same for NumPy's functions, from their signatures.
+- The package has no components that wrap VTK or NumPy. Its own ones only give or show values: sliders, a toggle, a vector and a panel.
+- A setting that takes `vtkPoints` or a `vtkMatrix4x4` takes a NumPy array, so that NumPy's results can go into VTK. This is one rule for every class, not a component.
+- What the scan can't reach is solved in the scan, for all classes at once, or by a user's own `@component`.
 
 ## Consequences
 
 - Upgrading VTK brings its new classes, and can rename or remove components that saved graphs use.
-- Names, defaults and messages are those of VTK. Methods outside `Set`/`Get` pairs are out of reach.
+- Names, defaults and messages are those of VTK. Methods outside `Set`/`Get` pairs are out of reach, such as `vtkTransform.RotateZ`: moving and turning geometry takes a 4 × 4 matrix.
+- VTK's results can't go back into NumPy, and classes that only measure, such as `vtkMassProperties`, are left out, as they have no output.
 - Classes that VTK deprecates are left out.
 
 ## Alternatives considered
 
 | Alternative | Why not |
 | --- | --- |
-| A hand-written list of VTK classes | Clearer, but small. The ready-made components serve this need. |
+| Ready-made components around VTK and NumPy, with short names and good defaults | Easier to start with, but each is more code to test and document, and a second way to do the same. The first prototype had 40 and dropped them. |
 | Generated Python code | Has to be regenerated and reviewed for each VTK release. |

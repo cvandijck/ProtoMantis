@@ -25,7 +25,7 @@ All paths are under `src/protomantis/` unless noted.
 | The JSON file format of a graph | `graph/document.py` |
 | Components from Python functions and classes (`@component`) | `components/python_components.py` |
 | Components from NumPy functions, and from VTK classes by introspection | `components/numpy_components.py`, `components/vtk_components.py` |
-| Ready-made components | `components/inputs.py`, `components/points.py`, `components/geometry.py` |
+| The app's own components: sliders, toggle, vector, panel | `components/inputs.py` |
 | All components, built on first use; loading component files | `components/library.py` |
 | The VTK renderer, camera and axes | `vtk/engine.py` |
 | Any value to something the 3D view can draw | `vtk/preview.py` |
@@ -43,6 +43,7 @@ All paths are under `src/protomantis/` unless noted.
 ## Package boundaries
 
 - `graph/` imports neither VTK nor trame (ADR 0002).
+- No component wraps a VTK class or a NumPy function: graphs use the scanned ones. Improve the scan instead (ADR 0004).
 - `components/` and `vtk/` import `graph/` at most, never `app/`.
 - `app/controller/` imports no widgets from `app/ui/`, only the theme colors; the widgets call the controllers through the protocols in `app/ui/actions.py`.
 - Geometry reaches the browser only through `build_preview`, which gives it cells that the 32-bit VTK there can read.

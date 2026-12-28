@@ -105,3 +105,25 @@ def test_vtk_error_becomes_the_error_of_the_node(library: ComponentLibrary):
     evaluator.evaluate()
     assert evaluator.get_result(clip.id).status is NodeStatus.ERROR
     assert 'clip' in evaluator.get_result(clip.id).message.lower()
+
+
+def test_numpy_points_become_a_vtk_line_and_a_matrix_moves_it(library: ComponentLibrary):
+    graph = Graph()
+    columns = graph.add_node(library.get_component('numpy.column_stack'))
+    for values in ('0, 1, 2', '0, 0, 0', '5, 6, 7'):
+        column = graph.add_node(library.get_component('numpy.atleast_1d'))
+        column.values['arys'] = values
+        graph.add_wire(source=column.id, source_port='result', target=columns.id, target_port='tup')
+    line = graph.add_node(library.get_component('vtk.vtkLineSource'))
+    transform = graph.add_node(library.get_component('vtk.vtkTransform'))
+    transform.values['Matrix'] = '1 0 0 10; 0 1 0 0; 0 0 1 0; 0 0 0 1'
+    move = graph.add_node(library.get_component('vtk.vtkTransformFilter'))
+    graph.add_wire(source=columns.id, source_port='result', target=line.id, target_port='Points')
+    graph.add_wire(source=line.id, source_port='output', target=move.id, target_port='input')
+    graph.add_wire(
+        source=transform.id, source_port='function', target=move.id, target_port='Transform'
+    )
+    evaluator = GraphEvaluator(graph)
+    evaluator.evaluate()
+    moved = evaluator.get_result(move.id).outputs['output']
+    np.testing.assert_allclose(moved.GetBounds(), (10, 12, 0, 0, 5, 7))
