@@ -1,0 +1,153 @@
+##  PROJECT  ##
+[build-system]
+requires = ['setuptools>=77', 'setuptools-scm>=8']
+build-backend = 'setuptools.build_meta'
+
+[project]
+name = 'protomantis'
+authors = [
+    { name = 'Christophe Van Dijck', email = 'christophe.vdijck@gmail.com' },
+]
+description = 'Visual, node-based design of geometry in Python'
+readme = { file = 'README.md', content-type = 'text/markdown' }
+requires-python = '>=3.12'
+keywords = []
+license = 'MIT'
+license-files = ['LICENSE']
+classifiers = [
+    'Development Status :: 3 - Alpha',
+    'Intended Audience :: Developers',
+    'Programming Language :: Python :: 3',
+]
+dynamic = ['version']
+dependencies = [
+    'numpy>=2.3',
+    'pydantic>=2.12',
+    'pydantic-settings>=2.11',
+    'trame>=3.12.0',
+    "trame-flow>=2.2.2",
+    'trame-vtklocal>=1.9.0',
+    'trame-vuetify>=3.1.0',
+    'vtk>=9.7.2',
+]
+
+[dependency-groups]
+dev = [
+    'playwright>=1.56',
+    'pre-commit',
+    'pytest',
+    'pytest-cov',
+    'pytest-xdist',
+    'setuptools-scm>=8',
+    'ty==1.5.0', # exact pin: a new ty release can report new errors
+]
+
+[project.scripts]
+'protomantis' = 'protomantis.__main__:main'
+
+[project.urls]
+Homepage = 'https://github.com/cvandijck/protomantis'
+Documentation = 'https://github.com/cvandijck/protomantis#readme'
+Repository = 'https://github.com/cvandijck/protomantis.git'
+Issues = 'https://github.com/cvandijck/protomantis/issues'
+Changelog = 'https://github.com/cvandijck/protomantis/blob/main/CHANGELOG.md'
+
+[tool.setuptools.package-data]
+'protomantis.data' = ['*.*']
+
+[tool.setuptools_scm]
+# Version from git tags (vX.Y.Z); untagged commits get X.Y.Z.devN+g<sha>. See docs/releasing.md.
+version_file = 'src/protomantis/_version.py'
+# A checkout without git history, such as a Docker build context, builds as this version unless
+# SETUPTOOLS_SCM_PRETEND_VERSION says otherwise.
+fallback_version = '0.0.0+unknown'
+
+[tool.uv]
+# Rebuild the editable install, and so _version.py, when the commit or tags change.
+cache-keys = [{ file = 'pyproject.toml' }, { git = { commit = true, tags = true } }]
+
+##  RUFF  ##
+[tool.ruff]
+extend-exclude = [
+    '**/*_depr', # Ignore deprecated dirs
+    '*_depr',    # Ignore deprecated files
+]
+line-length = 100
+target-version = 'py312'
+
+[tool.ruff.lint]
+select = [
+    'F',       # pyflakes
+    'E',       # pycodestyle
+    'W',       # pycodestyle
+    'C90',     # mccabe
+    'I',       # isort
+    'N',       # pep8-naming
+    'D',       # pydocstyle
+    'A',       # flake8-builtins
+    'B',       # flake8-bugbear
+    'Q0',      # flake8-quotes
+    'C4',      # flake8-comprehensions
+    'UP007',   # write unions with the | operator
+    'UP045',   # write X | None, not Optional[X]
+    'PLC0415', # imports only at module top (CODING_STANDARDS.md)
+]
+
+ignore = [
+    'E266', # too many leading '#' for block comment
+    'E731', # usage of lambda expressions
+    'D1',   # missing docstrings (CODING_STANDARDS.md: write one only when it adds something)
+]
+
+unfixable = [
+    'B',    # Avoid trying to fix flake8-bugbear (B) violations.
+    'F401', # Avoid fixing unused imports during development
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ruff.lint.per-file-ignores]
+'__init__.py' = [
+    'E402', # imports after code, such as the _version fallback
+]
+
+[tool.ruff.lint.flake8-quotes]
+docstring-quotes = 'double'
+inline-quotes = 'single'
+multiline-quotes = 'double'
+
+[tool.ruff.lint.isort]
+known-local-folder = ['protomantis']
+force-wrap-aliases = true
+
+[tool.ruff.lint.pydocstyle]
+convention = 'google'
+
+[tool.ruff.format]
+quote-style = 'single'
+indent-style = 'space'
+docstring-code-format = false
+
+##  TY  ##
+[tool.ty.environment]
+# Check as in CI, so every machine reports the same errors.
+python-platform = 'linux'
+
+[tool.ty.src]
+include = ['src', 'scripts', 'tests']
+
+[tool.ty.terminal]
+error-on-warning = true # an unused ignore comment is a warning
+
+##  PYTEST  ##
+[tool.pytest.ini_options]
+minversion = '8.0'
+addopts = ['-ra', '-vv', '-n', 'auto', '-m', 'not slow']
+log_cli = true
+log_cli_level = 'INFO'
+testpaths = ['tests']
+markers = [
+    'slow: slow tests that do not run by default (run them with make test-all)',
+    'console: tests that run the console entry point',
+]

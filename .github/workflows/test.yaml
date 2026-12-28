@@ -1,0 +1,62 @@
+# CI for pull requests and pushes to main: pre-commit, pytest and the wheel build on the minimal
+# Python version. PRs skip slow tests; main runs them too.
+
+name: CI
+
+on:
+  pull_request:
+    branches: ["main"]
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Cancel stale PR runs; never cancel a run on main.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    # Stable job name: the main ruleset requires this check.
+    name: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # setuptools-scm needs the tags
+
+      - name: Install uv and Python ${{ env.PYTHON_VERSION }}
+        uses: astral-sh/setup-uv@v10.4.2 # no moving major tag after v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+
+      - name: Cache pre-commit environments
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      - name: Install package
+        run: make install
+
+      - name: Pre-commit checks
+        run: make pre-commit
+
+      - name: Tests (no slow)
+        if: github.event_name == 'pull_request'
+        run: make test
+
+      - name: Tests (including slow)
+        if: github.event_name != 'pull_request'
+        run: make test-all
+
+      - name: Build wheel
+        run: make build-wheels
+

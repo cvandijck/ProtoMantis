@@ -1,0 +1,29 @@
+# Weekly dependency updates in one PR: GitHub Actions, the uv lock file and the Docker base image
+# share one multi-ecosystem group, majors included. uv updates touch only uv.lock (`lockfile-only`): the
+# ranges in pyproject.toml are what a wheel install asks of PyPI, and stay as wide as we set them.
+# Pre-commit hook revs stay manual (`pre-commit autoupdate`), and so does the exact ty pin in
+# pyproject.toml.
+
+version: 2
+
+multi-ecosystem-groups:
+  dependencies:
+    schedule:
+      interval: weekly
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: dependencies
+
+  - package-ecosystem: uv
+    directory: /
+    patterns: ["*"]
+    versioning-strategy: lockfile-only
+    multi-ecosystem-group: dependencies
+
+  - package-ecosystem: docker
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: dependencies

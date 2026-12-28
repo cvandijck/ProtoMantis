@@ -1,0 +1,50 @@
+# Build the Docker image and run its console script. On pull requests only when the image's own files
+# change: a change in src/ that breaks the image shows up in the weekly run. Nothing is pushed to a
+# registry. Not a required check, since most pull requests don't start it.
+
+name: Docker
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "Dockerfile"
+      - ".dockerignore"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/docker.yaml"
+  schedule:
+    - cron: "47 4 * * 1" # Mondays 04:47 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  image:
+    name: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # setuptools-scm needs the tags
+
+      - name: Install uv and Python ${{ env.PYTHON_VERSION }}
+        uses: astral-sh/setup-uv@v10.4.2 # no moving major tag after v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+
+      - name: Build the image
+        run: make build-docker
+
+      - name: Run the console script
+        run: docker run --rm protomantis --version

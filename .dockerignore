@@ -1,0 +1,15 @@
+# Only what `uv sync` needs to build the package goes into the image.
+.git/
+.github/
+.claude/
+.venv/
+_build/
+dist/
+docs/
+tests/
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+.env
+# Written from git on the host; the image takes its version from the VERSION build argument.
+src/protomantis/_version.py
