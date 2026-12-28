@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "name": "Implicit surface",
+  "nodes": [
+    {
+      "id": "n1",
+      "component": "inputs.number_slider",
+      "x": 0.0,
+      "y": 0.0,
+      "values": {
+        "value": 0.6,
+        "minimum": 0.1,
+        "maximum": 3.0
+      },
+      "is_previewed": false
+    },
+    {
+      "id": "n2",
+      "component": "vtk.vtkSuperquadric",
+      "x": 230.0,
+      "y": 0.0,
+      "values": {
+        "Toroidal": true,
+        "Thickness": 0.5
+      },
+      "shown_inputs": [
+        "PhiRoundness",
+        "ThetaRoundness"
+      ],
+      "is_previewed": false
+    },
+    {
+      "id": "n3",
+      "component": "vtk.vtkSampleFunction",
+      "x": 460.0,
+      "y": 0.0,
+      "values": {
+        "SampleDimensions": [
+          60.0,
+          60.0,
+          60.0
+        ]
+      },
+      "shown_inputs": [
+        "ImplicitFunction",
+        "SampleDimensions"
+      ],
+      "is_previewed": false
+    },
+    {
+      "id": "n4",
+      "component": "vtk.vtkContourFilter",
+      "x": 690.0,
+      "y": 0.0,
+      "values": {},
+      "shown_inputs": [
+        "ContourValues",
+        "input"
+      ],
+      "is_previewed": false
+    },
+    {
+      "id": "n5",
+      "component": "vtk.vtkPlane",
+      "x": 690.0,
+      "y": 120.0,
+      "values": {
+        "Normal": [
+          -1.0,
+          1.0,
+          0.0
+        ]
+      },
+      "shown_inputs": [
+        "Normal",
+        "Origin"
+      ],
+      "is_previewed": false
+    },
+    {
+      "id": "n6",
+      "component": "vtk.vtkClipPolyData",
+      "x": 920.0,
+      "y": 60.0,
+      "values": {},
+      "shown_inputs": [
+        "ClipFunction",
+        "InsideOut",
+        "input"
+      ],
+      "is_previewed": true
+    },
+    {
+      "id": "n7",
+      "component": "geometry.area_and_volume",
+      "x": 1150.0,
+      "y": 60.0,
+      "values": {},
+      "is_previewed": false
+    },
+    {
+      "id": "n8",
+      "component": "inputs.panel",
+      "x": 1380.0,
+      "y": 60.0,
+      "values": {},
+      "is_previewed": false
+    }
+  ],
+  "wires": [
+    {
+      "source": "n1",
+      "source_port": "result",
+      "target": "n2",
+      "target_port": "PhiRoundness"
+    },
+    {
+      "source": "n2",
+      "source_port": "function",
+      "target": "n3",
+      "target_port": "ImplicitFunction"
+    },
+    {
+      "source": "n3",
+      "source_port": "output",
+      "target": "n4",
+      "target_port": "input"
+    },
+    {
+      "source": "n4",
+      "source_port": "output",
+      "target": "n6",
+      "target_port": "input"
+    },
+    {
+      "source": "n5",
+      "source_port": "function",
+      "target": "n6",
+      "target_port": "ClipFunction"
+    },
+    {
+      "source": "n6",
+      "source_port": "output",
+      "target": "n7",
+      "target_port": "geometry"
+    },
+    {
+      "source": "n7",
+      "source_port": "area",
+      "target": "n8",
+      "target_port": "value"
+    }
+  ]
+}

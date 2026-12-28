@@ -53,7 +53,8 @@ Issues = 'https://github.com/cvandijck/protomantis/issues'
 Changelog = 'https://github.com/cvandijck/protomantis/blob/main/CHANGELOG.md'
 
 [tool.setuptools.package-data]
-'protomantis.data' = ['*.*']
+'protomantis.data' = ['*.*', 'examples/*.json']
+'protomantis.app.ui' = ['assets/**/*']
 
 [tool.setuptools_scm]
 # Version from git tags (vX.Y.Z); untagged commits get X.Y.Z.devN+g<sha>. See docs/releasing.md.

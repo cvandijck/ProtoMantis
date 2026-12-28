@@ -13,6 +13,8 @@ tests/data/**
 # Data
 src/protomantis/data/**
 !src/protomantis/data/README.md
+!src/protomantis/data/examples/
+!src/protomantis/data/examples/*.json
 
 ####### TEMPLATE #######
 

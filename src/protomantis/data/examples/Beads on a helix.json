@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "name": "Beads on a helix",
+  "nodes": [
+    {
+      "id": "n1",
+      "component": "inputs.integer_slider",
+      "x": 0.0,
+      "y": 60.0,
+      "values": {
+        "value": 40,
+        "minimum": 5,
+        "maximum": 120
+      },
+      "is_previewed": false
+    },
+    {
+      "id": "n2",
+      "component": "points.helix_points",
+      "x": 230.0,
+      "y": 0.0,
+      "values": {
+        "radius": 1.5,
+        "height": 5.0,
+        "turns": 3.0
+      },
+      "is_previewed": false
+    },
+    {
+      "id": "n3",
+      "component": "inputs.number_range",
+      "x": 230.0,
+      "y": 190.0,
+      "values": {
+        "end": 18.85
+      },
+      "is_previewed": false
+    },
+    {
+      "id": "n4",
+      "component": "numpy.sin",
+      "x": 460.0,
+      "y": 190.0,
+      "values": {},
+      "is_previewed": false
+    },
+    {
+      "id": "n5",
+      "component": "numpy.multiply",
+      "x": 690.0,
+      "y": 190.0,
+      "values": {
+        "x2": "0.08"
+      },
+      "is_previewed": false
+    },
+    {
+      "id": "n6",
+      "component": "numpy.add",
+      "x": 920.0,
+      "y": 190.0,
+      "values": {
+        "x2": "0.14"
+      },
+      "is_previewed": false
+    },
+    {
+      "id": "n7",
+      "component": "geometry.sphere",
+      "x": 1150.0,
+      "y": 60.0,
+      "values": {
+        "resolution": 20
+      },
+      "is_previewed": true
+    },
+    {
+      "id": "n8",
+      "component": "geometry.polyline",
+      "x": 460.0,
+      "y": 0.0,
+      "values": {},
+      "is_previewed": false
+    },
+    {
+      "id": "n9",
+      "component": "geometry.tube",
+      "x": 690.0,
+      "y": 0.0,
+      "values": {
+        "radius": 0.025
+      },
+      "is_previewed": true
+    }
+  ],
+  "wires": [
+    {
+      "source": "n1",
+      "source_port": "result",
+      "target": "n2",
+      "target_port": "count"
+    },
+    {
+      "source": "n1",
+      "source_port": "result",
+      "target": "n3",
+      "target_port": "count"
+    },
+    {
+      "source": "n3",
+      "source_port": "result",
+      "target": "n4",
+      "target_port": "x"
+    },
+    {
+      "source": "n4",
+      "source_port": "result",
+      "target": "n5",
+      "target_port": "x1"
+    },
+    {
+      "source": "n5",
+      "source_port": "result",
+      "target": "n6",
+      "target_port": "x1"
+    },
+    {
+      "source": "n2",
+      "source_port": "result",
+      "target": "n7",
+      "target_port": "center"
+    },
+    {
+      "source": "n6",
+      "source_port": "result",
+      "target": "n7",
+      "target_port": "radius"
+    },
+    {
+      "source": "n2",
+      "source_port": "result",
+      "target": "n8",
+      "target_port": "points"
+    },
+    {
+      "source": "n8",
+      "source_port": "result",
+      "target": "n9",
+      "target_port": "lines"
+    }
+  ]
+}

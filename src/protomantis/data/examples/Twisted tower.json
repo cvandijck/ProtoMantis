@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "name": "Twisted tower",
+  "nodes": [
+    {
+      "id": "n1",
+      "component": "inputs.integer_slider",
+      "x": 0.0,
+      "y": 0.0,
+      "values": {
+        "value": 24,
+        "minimum": 2,
+        "maximum": 60
+      },
+      "is_previewed": false
+    },
+    {
+      "id": "n2",
+      "component": "inputs.integer_slider",
+      "x": 0.0,
+      "y": 120.0,
+      "values": {
+        "value": 5,
+        "minimum": 3,
+        "maximum": 12
+      },
+      "is_previewed": false
+    },
+    {
+      "id": "n3",
+      "component": "inputs.number_slider",
+      "x": 690.0,
+      "y": 210.0,
+      "values": {
+        "value": 120.0,
+        "minimum": -360.0,
+        "maximum": 360.0
+      },
+      "is_previewed": false
+    },
+    {
+      "id": "n4",
+      "component": "inputs.number_slider",
+      "x": 920.0,
+      "y": 210.0,
+      "values": {
+        "value": 0.45,
+        "minimum": 0.1,
+        "maximum": 1.5
+      },
+      "is_previewed": false
+    },
+    {
+      "id": "n5",
+      "component": "inputs.series",
+      "x": 230.0,
+      "y": 0.0,
+      "values": {
+        "step": 0.25
+      },
+      "is_previewed": false
+    },
+    {
+      "id": "n6",
+      "component": "geometry.polygon",
+      "x": 230.0,
+      "y": 150.0,
+      "values": {
+        "radius": 1.4
+      },
+      "is_previewed": false
+    },
+    {
+      "id": "n7",
+      "component": "points.construct_points",
+      "x": 460.0,
+      "y": 0.0,
+      "values": {},
+      "is_previewed": false
+    },
+    {
+      "id": "n8",
+      "component": "geometry.extrude",
+      "x": 460.0,
+      "y": 150.0,
+      "values": {
+        "direction": [
+          0.0,
+          0.0,
+          0.16
+        ]
+      },
+      "is_previewed": false
+    },
+    {
+      "id": "n9",
+      "component": "geometry.copy_to_points",
+      "x": 690.0,
+      "y": 90.0,
+      "values": {},
+      "is_previewed": false
+    },
+    {
+      "id": "n10",
+      "component": "geometry.twist",
+      "x": 920.0,
+      "y": 90.0,
+      "values": {},
+      "is_previewed": false
+    },
+    {
+      "id": "n11",
+      "component": "geometry.taper",
+      "x": 1150.0,
+      "y": 90.0,
+      "values": {},
+      "is_previewed": true
+    }
+  ],
+  "wires": [
+    {
+      "source": "n1",
+      "source_port": "result",
+      "target": "n5",
+      "target_port": "count"
+    },
+    {
+      "source": "n2",
+      "source_port": "result",
+      "target": "n6",
+      "target_port": "sides"
+    },
+    {
+      "source": "n5",
+      "source_port": "result",
+      "target": "n7",
+      "target_port": "z"
+    },
+    {
+      "source": "n6",
+      "source_port": "result",
+      "target": "n8",
+      "target_port": "geometry"
+    },
+    {
+      "source": "n7",
+      "source_port": "result",
+      "target": "n9",
+      "target_port": "points"
+    },
+    {
+      "source": "n8",
+      "source_port": "result",
+      "target": "n9",
+      "target_port": "geometry"
+    },
+    {
+      "source": "n9",
+      "source_port": "result",
+      "target": "n10",
+      "target_port": "geometry"
+    },
+    {
+      "source": "n3",
+      "source_port": "result",
+      "target": "n10",
+      "target_port": "angle"
+    },
+    {
+      "source": "n10",
+      "source_port": "result",
+      "target": "n11",
+      "target_port": "geometry"
+    },
+    {
+      "source": "n4",
+      "source_port": "result",
+      "target": "n11",
+      "target_port": "factor"
+    }
+  ]
+}
