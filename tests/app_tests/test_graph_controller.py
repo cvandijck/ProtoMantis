@@ -1,0 +1,82 @@
+"""Edits through the app's own controller, with everything but the browser."""
+
+import json
+from pathlib import Path
+
+import pytest
+from trame.app import get_server
+
+from protomantis.app.app import App
+from protomantis.app.controller.graph import GraphController
+from protomantis.app.examples import EXAMPLES_FOLDER
+from protomantis.app.state import AppState
+from protomantis.resources import get_resource_path
+
+EXAMPLES = sorted(path.stem for path in get_resource_path(EXAMPLES_FOLDER).glob('*.json'))
+
+# In one process: each app copies VTK's browser build into the same folder of trame-vtklocal
+pytestmark = pytest.mark.xdist_group('app')
+
+
+@pytest.fixture(scope='module')
+def app() -> App:
+    return App(server=get_server(name='test', client_type='vue3'))
+
+
+@pytest.fixture
+def state(app: App) -> AppState:
+    return app.state
+
+
+@pytest.fixture
+def controller(app: App) -> GraphController:
+    controller = app.controller.graph
+    controller.open_example('Twisted tower')
+    controller.clear_history()
+    return controller
+
+
+@pytest.mark.parametrize('name', EXAMPLES)
+def test_example_runs_without_errors(app: App, controller: GraphController, name: str):
+    controller.open_example(name)
+    # Read as the browser does: the typed state only writes the nodes
+    nodes = app.server.state[app.state.graph.name.nodes]
+    assert app.state.graph.data.name == name
+    assert {node['status'] for node in nodes.values()} == {'ok'}
+
+
+def test_changed_value_runs_the_graph_and_undoes(controller: GraphController):
+    before = controller.serialize_document()
+    slider = next(n for n in controller.graph.nodes if n.component.id == 'inputs.integer_slider')
+    for value in (10, 11, 12):
+        controller.set_input(node_id=slider.id, input_name='value', value=value)
+    assert controller.graph.get_node(slider.id).values['value'] == 12
+    # A drag is one step
+    controller.undo()
+    assert controller.serialize_document() == before
+    controller.redo()
+    assert controller.graph.get_node(slider.id).values['value'] == 12
+
+
+def test_removed_node_comes_back_with_its_wires(controller: GraphController):
+    before = json.loads(controller.serialize_document())
+    controller.remove_items(node_ids=['n5'], wire_ids=[])
+    assert len(json.loads(controller.serialize_document())['wires']) < len(before['wires'])
+    controller.undo()
+    assert json.loads(controller.serialize_document()) == before
+
+
+def test_file_that_is_no_graph_leaves_the_open_graph(controller: GraphController, state: AppState):
+    before = controller.serialize_document()
+    controller.open_document('{"nodes": 3}')
+    assert controller.serialize_document() == before
+    assert 'not a ProtoMantis graph' in state.graph.data.message
+
+
+def test_saved_graph_opens_again(controller: GraphController, tmp_path: Path):
+    path = tmp_path / 'graph.json'
+    path.write_text(controller.serialize_document(), encoding='utf-8')
+    controller.create_document()
+    assert len(controller.graph) == 0
+    controller.open_document(path.read_text(encoding='utf-8'))
+    assert controller.serialize_document() == path.read_text(encoding='utf-8')

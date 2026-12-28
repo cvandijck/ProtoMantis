@@ -1,0 +1,304 @@
+/* The canvas: Vue Flow draws and moves the nodes and wires, and this gives them their look */
+
+.workspace {
+    display: flex;
+    height: 100%;
+}
+
+.workspace__split {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+}
+
+.graph-canvas {
+    position: relative;
+    flex: none;
+    width: clamp(var(--size-pane-min), var(--share-graph), calc(100% - var(--size-pane-min)));
+    min-width: 0;
+    height: 100%;
+    background: var(--color-background);
+}
+
+.graph-canvas .vue-flow__pane {
+    cursor: default;
+}
+
+.graph-canvas .vue-flow__pane.dragging {
+    cursor: grabbing;
+}
+
+.graph-canvas .vue-flow__background pattern circle {
+    fill: var(--color-canvas-dot);
+}
+
+.graph-canvas .vue-flow__selection,
+.graph-canvas .vue-flow__nodesselection-rect {
+    border: 1px solid var(--color-accent);
+    border-radius: var(--border-radius);
+    background: var(--color-row-active);
+}
+
+.graph-canvas__hint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 5;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    line-height: var(--line-height-text);
+    color: var(--color-text-muted);
+    pointer-events: none;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Wires                                                                       */
+/* -------------------------------------------------------------------------- */
+
+.graph-canvas .vue-flow__edge-path,
+.graph-canvas .vue-flow__connection-path {
+    stroke: var(--color-wire);
+    stroke-width: var(--width-wire);
+}
+
+.graph-canvas .vue-flow__edge:hover .vue-flow__edge-path {
+    stroke: var(--color-text);
+}
+
+.graph-canvas .vue-flow__edge.selected .vue-flow__edge-path,
+.graph-canvas .vue-flow__connection-path {
+    stroke: var(--color-accent);
+    stroke-width: var(--width-wire-selected);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Nodes                                                                       */
+/* -------------------------------------------------------------------------- */
+
+.graph-node {
+    min-width: var(--width-node-min);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--border-radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    transition: border-color var(--transition-fast);
+}
+
+.graph-node:hover {
+    border-color: var(--color-wire);
+}
+
+.graph-node--waiting {
+    border-style: dashed;
+}
+
+.graph-node--error {
+    border-color: var(--color-error);
+}
+
+.graph-node--selected,
+.graph-node--selected:hover {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.graph-node__header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    height: var(--height-node-header);
+    padding: 0 var(--space-sm) 0 var(--space-md);
+    border-bottom: 1px solid var(--color-hairline);
+}
+
+.graph-node__header > .v-icon {
+    font-size: var(--size-action-icon);
+    color: var(--color-text-muted);
+}
+
+.graph-node__name {
+    flex: 1;
+    white-space: nowrap;
+    font-weight: var(--font-weight-bold);
+}
+
+.graph-node__eye.action-btn.v-btn.v-btn--icon {
+    width: var(--height-node-row);
+    height: var(--height-node-row);
+}
+
+.graph-node__ports {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-xl);
+    padding: var(--space-sm) 0;
+}
+
+.graph-node__port {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: var(--height-node-row);
+    padding: 0 var(--space-lg);
+    white-space: nowrap;
+}
+
+.graph-node__port--output {
+    justify-content: flex-end;
+}
+
+.graph-node__port--unwired {
+    color: var(--color-text-muted);
+}
+
+/* A small dot in a larger area to grab */
+.graph-node .vue-flow__handle {
+    width: var(--size-handle-hit);
+    height: var(--size-handle-hit);
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+}
+
+.graph-node .vue-flow__handle::after {
+    content: '';
+    position: absolute;
+    inset: calc((var(--size-handle-hit) - var(--size-handle)) / 2);
+    border: 1.5px solid var(--color-text-muted);
+    border-radius: 50%;
+    background: var(--color-surface);
+    transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.graph-node__port--wired .vue-flow__handle::after {
+    background: var(--color-text-muted);
+}
+
+.graph-node .vue-flow__handle:hover::after,
+.graph-node .vue-flow__handle.connecting::after {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+}
+
+.graph-node__hidden {
+    padding: 0 var(--space-lg) var(--space-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.graph-node__message {
+    max-width: var(--width-node-widget);
+    padding: var(--space-sm) var(--space-md);
+    border-top: 1px solid var(--color-hairline);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    color: var(--color-error);
+    overflow-wrap: anywhere;
+}
+
+/* A control on the node: the slider and switch of an input, or the text of a panel */
+.graph-node__widget {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    width: var(--width-node-widget);
+    min-height: var(--size-row);
+    padding: var(--space-xs) var(--space-lg);
+    cursor: default;
+}
+
+.graph-node__value {
+    min-width: 5ch;
+    text-align: end;
+}
+
+.graph-node__text {
+    display: block;
+    max-height: var(--height-panel-widget);
+    overflow: auto;
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-text);
+    white-space: pre;
+    user-select: text;
+    cursor: text;
+}
+
+/* -------------------------------------------------------------------------- */
+/* The search that a double-click opens                                        */
+/* -------------------------------------------------------------------------- */
+
+.canvas-search {
+    position: absolute;
+    z-index: 10;
+    width: var(--width-search);
+}
+
+.canvas-search__input {
+    width: 100%;
+    padding: var(--space-md);
+    border-bottom-color: var(--color-hairline);
+    font-family: inherit;
+    font-size: var(--font-size);
+}
+
+.canvas-search__list {
+    max-height: var(--height-search-list);
+    margin-top: var(--space-sm);
+    overflow-y: auto;
+}
+
+/* -------------------------------------------------------------------------- */
+/* The handle between the graph and the 3D view                                */
+/* -------------------------------------------------------------------------- */
+
+.resize-handle {
+    position: relative;
+    z-index: 6;
+    flex: none;
+    width: var(--size-resize-hit);
+    margin: 0 calc((var(--size-resize-line) - var(--size-resize-hit)) / 2);
+    cursor: col-resize;
+    touch-action: none;
+}
+
+.resize-handle::after {
+    content: '';
+    position: absolute;
+    inset: 0 calc((var(--size-resize-hit) - var(--size-resize-line)) / 2);
+    background: var(--color-hairline);
+    transition: background var(--transition-fast);
+}
+
+.resize-handle:hover::after,
+.resize-handle:active::after {
+    inset: 0 calc((var(--size-resize-hit) - var(--size-resize-line-active)) / 2);
+    background: var(--color-accent);
+}
+
+/* On a narrow screen the graph sits above the 3D view */
+@media (max-width: 800px) {
+    .workspace__split {
+        flex-direction: column;
+    }
+
+    .graph-canvas {
+        width: 100%;
+        height: var(--share-graph);
+    }
+
+    .resize-handle {
+        width: 100%;
+        height: var(--size-resize-hit);
+        margin: calc((var(--size-resize-line) - var(--size-resize-hit)) / 2) 0;
+        cursor: row-resize;
+    }
+
+    .resize-handle::after {
+        inset: calc((var(--size-resize-hit) - var(--size-resize-line)) / 2) 0;
+    }
+}

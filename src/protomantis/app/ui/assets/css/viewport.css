@@ -1,0 +1,48 @@
+/* The 3D view, and the column of tools beside it */
+
+.viewport {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+}
+
+.viewport canvas {
+    touch-action: none;
+}
+
+.viewport-toolbar {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+    width: var(--width-viewport-toolbar);
+    height: 100%;
+    padding: var(--space-md) 0;
+    border-left: 1px solid var(--color-hairline);
+    background: var(--color-surface);
+    overflow-y: auto;
+}
+
+.viewport-toolbar .action-btn.v-btn.v-btn--icon {
+    flex: none;
+    width: var(--size-viewport-btn);
+    height: var(--size-viewport-btn);
+}
+
+.viewport-toolbar .action-btn .v-icon {
+    font-size: var(--size-viewport-icon);
+}
+
+.viewport-toolbar .hairline {
+    flex: none;
+    width: var(--size-viewport-btn);
+}
+
+/* Icons that Material Design Icons lacks: masks filled with the button's color (ui/style.py) */
+.view-icon {
+    width: var(--size-viewport-icon);
+    height: var(--size-viewport-icon);
+    background-color: currentColor;
+}

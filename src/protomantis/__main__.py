@@ -1,68 +1,81 @@
 import argparse
 import logging
 import sys
+from pathlib import Path
 
-import protomantis
 from protomantis import __version__
-from protomantis.resources import get_resource_path, PathType
-from protomantis.exceptions import UnknownError
+from protomantis.app.app import App
+from protomantis.app.config import AppConfig
+from protomantis.exceptions import CodedError, InputFileError
+from protomantis.logging import configure_logging, convert_logging_level
+
+LOGGER = logging.getLogger('protomantis')
 
 
-def parse_console_arguments():
-    """ Parses commandline arguments provided to the console script """
-
-    # Using argparse as a default main function. Change arguments or remove all together.
-    parser = argparse.ArgumentParser(prog='protomantis {}'.format(__version__),
-                                     description='Visual prototyping tool to design on meshes. Inspired by Rhino's Grasshopper.')
-    parser.add_argument('input_file', help='Input file to run protomantis')
-    parser.add_argument('output_file', help='Output of protomantis will be written here')
-    parser.add_argument('--log_file', '-l', help='Optional custom log file name', default='logging.log')
-    parser.add_argument('--status_file', '-s', help='Optional custom status file name', default='status.json')
-
-    args = parser.parse_args()
-    input_file = vars(args)['input_file']
-    output_file = vars(args)['output_file']
-    log_file = vars(args)['log_file']
-    status_file = vars(args)['status_file']
-
-    return input_file, output_file, log_file, status_file
-
-
-def process(input_file: PathType, output_file: PathType, log_file: PathType, status_file: PathType):
-    """ Function to call the application's functionality
-
-    Args:
-        input_file: path to input file
-        output_file: path to write output
-        log_file: path to store log file
-        status_file: path to store status file
+def run(
+    graph_path: Path | None,
+    component_paths: list[Path],
+    host: str,
+    port: int,
+    open_browser: bool,
+) -> None:
+    """Start the app and serve it until it is stopped.
 
     Raises:
-        UnknownError: raised when an unspecified exception was thrown by our application
-
+        InputFileError: If the graph or a component path does not exist.
     """
-    logging.basicConfig(filename=log_file, level=logging.INFO, format='%(asctime)s-%(levelname)s:%(message)s')
-    logging.log(logging.INFO, 'Running protomantis {}'.format(__version__))
+    for path in [graph_path, *component_paths]:
+        if path is not None and not path.exists():
+            raise InputFileError(f'{path} does not exist')
+
+    config = AppConfig()
+    config = config.model_copy(
+        update={'component_paths': (*config.component_paths, *component_paths)}
+    )
+    app = App(config=config, graph_path=graph_path)
+    LOGGER.info(f'Running protomantis {__version__} on http://{host}:{port}')
+    app.start(host=host, port=port, open_browser=open_browser)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog='protomantis',
+        description='Visual, node-based design of geometry in Python',
+    )
+    parser.add_argument('graph', type=Path, nargs='?', help='Graph file (.json) to open')
+    parser.add_argument(
+        '--components',
+        type=Path,
+        action='append',
+        default=[],
+        help='Python file, or folder of them, with components to add; can be repeated',
+    )
+    parser.add_argument(
+        '--host', default='localhost', help='Address to serve on (default: localhost)'
+    )
+    parser.add_argument('--port', type=int, default=8080, help='Port to serve on (default: 8080)')
+    parser.add_argument('--no-browser', action='store_true', help="Don't open a browser")
+    parser.add_argument('--log-file', type=Path, help='Also write the log to this file')
+    parser.add_argument('--log-level', default='INFO', help='DEBUG, INFO, WARNING or ERROR')
+    parser.add_argument('--version', action='version', version=f'%(prog)s {__version__}')
+    return parser
+
+
+def main() -> None:
+    args = build_parser().parse_args()
+    configure_logging(level=convert_logging_level(args.log_level), log_file_path=args.log_file)
 
     try:
-        # ADD YOUR CODE HERE
-        ...
-    except Exception as e:
-        logging.log(logging.ERROR, 'Unknown exception raised\n{}'.format(str(e)))
-        raise UnknownError from e
-    # ADD SPECIFIC EXCEPTIONS WITH ASSIGNED EXIT CODES
-
-    logging.log(logging.INFO, 'Exiting successfully')
-
-
-def main():
-    input_file, output_file, log_file, status_file = parse_console_arguments()
-    try:
-        process(input_file, output_file, log_file, status_file)
-    except UnknownError as e:
-        print(e, file=sys.stderr)
-        exit(e.exit_code)
-    # HANDLE SPECIFIC EXCEPTIONS AND EXIT WITH THEIR EXIT CODES
+        run(
+            graph_path=args.graph,
+            component_paths=args.components,
+            host=args.host,
+            port=args.port,
+            open_browser=not args.no_browser,
+        )
+    except CodedError as error:
+        LOGGER.error(error)
+        sys.exit(error.exit_code)
 
 
 if __name__ == '__main__':

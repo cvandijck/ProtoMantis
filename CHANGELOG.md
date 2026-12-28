@@ -4,17 +4,29 @@ All notable changes to ProtoMantis will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+<!--
+Releasing (docs/releasing.md): rename "## [Unreleased]" to "## [X.Y.Z] - YYYY-MM-DD", drop its
+empty subsections, start a new "## [Unreleased]" from this template above it, and update the
+links at the end of the file.
+-->
+
 ## [Unreleased]
 ### Added
-<!-- new features. -->
+- A web app to design geometry with a graph of components: a canvas, a panel for the selected node and a live 3D view, in a dark and a light theme.
+- Components straight from NumPy's functions and VTK's sources, filters and functions, with sliders and a panel for values. NumPy arrays go into the VTK settings that take points or a matrix, and `vtkTransform` moves, turns and scales.
+- Open VTK's data objects, such as `vtkPolyData` and `vtkImageData`: change their points, cells and named arrays with NumPy, or build them from arrays. Polygons are a list of arrays, one per run of the same size.
+- `--components` adds your own Python functions and classes, marked with `@component`.
+- Nodes show the main settings of a VTK class first and keep the rarely used ones under a closed heading.
+- Lists run a node once per item.
+- Undo and redo, saving and opening graphs as JSON, and four examples.
 
-### Changed 
-<!-- for changes in existing functionality -->
+### Changed
+- **Breaking:** the app now runs in the browser, on trame. The PyQt prototype is gone; start the new app with `protomantis`.
 
-### Deprecated 
+### Deprecated
 <!-- soon-to-be removed features -->
 
-### Removed 
+### Removed
 <!-- now removed features -->
 
 ### Fixed
@@ -23,26 +35,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 <!-- vulnerabilities -->
 
-
-## [0.0.0] - 1900-01-01
-### Added
-<!-- new features. -->
-
-### Changed 
-<!-- for changes in existing functionality -->
-
-### Deprecated 
-<!-- soon-to-be removed features -->
-
-### Removed 
-<!-- now removed features -->
-
-### Fixed
-<!-- any bug fixes -->
-
-### Security
-<!-- vulnerabilities -->
-
-[Unreleased]: link/to/protomantis-nightly
-[0.0.0]: link/to/protomantis-0.0.0
-
+[Unreleased]: https://github.com/cvandijck/protomantis/commits/main

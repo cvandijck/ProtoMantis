@@ -1,0 +1,70 @@
+# Manual release from the Actions tab (or the GitHub mobile app): tags the head of main as
+# vX.Y.Z and starts the Release workflow on that tag. Running it is the approval, as pushing the
+# tag by hand is. See "Releasing" in docs/releasing.md.
+#
+# A tag pushed with GITHUB_TOKEN starts no workflow, so this dispatches release.yaml on the tag
+# itself (workflow_dispatch is the exception GitHub allows).
+
+name: Tag release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, without the v: 0.3.0, or 0.4.0-rc.1 for a release candidate. CHANGELOG.md needs its ## [X.Y.Z] section."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tag-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # push the tag
+      actions: write # start the Release workflow
+    env:
+      TAG: v${{ inputs.version }}
+    steps:
+      - name: Run from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run this workflow from main, not $GITHUB_REF_NAME"
+          exit 1
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Same gate as the Release workflow, before anything is pushed: the version's format and
+      # its CHANGELOG section.
+      - name: CHANGELOG has the release
+        run: python3 scripts/changelog_section.py "$TAG" > /dev/null
+
+      - name: Tag is new
+        run: |
+          if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
+            echo "::error::$TAG already exists"
+            exit 1
+          fi
+
+      - name: Push the tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "ProtoMantis ${TAG#v}" "$GITHUB_SHA"
+          git push origin "refs/tags/$TAG"
+
+      - name: Start the Release workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run release.yaml --ref "$TAG"
+          echo "Tagged \`$GITHUB_SHA\` as \`$TAG\` and started the [Release workflow]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/release.yaml)." >> "$GITHUB_STEP_SUMMARY"

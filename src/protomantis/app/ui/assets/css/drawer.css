@@ -1,0 +1,192 @@
+/* The drawer: the library, and the selected node. The drawer never scrolls; its panels do. */
+
+.app-drawer .v-navigation-drawer__content {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.drawer-tabs {
+    flex: none;
+}
+
+.drawer-tabs .v-tab {
+    font-size: var(--font-size-sm);
+    letter-spacing: var(--letter-spacing-label);
+    color: var(--color-text-muted);
+}
+
+.drawer-tabs .v-tab--selected {
+    color: var(--color-accent);
+}
+
+.drawer-window.v-window,
+.drawer-window .v-window__container,
+.drawer-window .v-window-item {
+    height: 100%;
+}
+
+.drawer-window.v-window {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Components                                                                  */
+/* -------------------------------------------------------------------------- */
+
+.library-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.library-panel__search {
+    flex: none;
+    padding: var(--space-lg) var(--padding-panel-inline) var(--space-md);
+}
+
+.library-panel__list {
+    flex: 1 1 0;
+    min-height: 0;
+    padding: 0 var(--space-md) var(--space-lg);
+    overflow-y: auto;
+}
+
+.library-panel__empty,
+.node-panel__empty {
+    padding: var(--space-lg) var(--padding-panel-inline);
+    line-height: var(--line-height-text);
+    color: var(--color-text-muted);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Node                                                                        */
+/* -------------------------------------------------------------------------- */
+
+.node-panel {
+    height: 100%;
+    padding-bottom: var(--space-xl);
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.node-panel__header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-lg) var(--padding-panel-inline) var(--space-xs);
+}
+
+.node-panel__name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: var(--font-weight-bold);
+}
+
+.node-panel__meta {
+    padding: 0 var(--padding-panel-inline) var(--space-md);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+}
+
+.node-panel__description {
+    max-height: calc(var(--lines-description) * var(--line-height-text) * 1em);
+    margin: 0 var(--padding-panel-inline) var(--space-lg);
+    overflow-y: auto;
+    line-height: var(--line-height-text);
+    white-space: pre-wrap;
+    color: var(--color-text-muted);
+}
+
+.node-panel__message {
+    padding: 0 var(--padding-panel-inline) var(--space-lg);
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+}
+
+.node-panel__message--error {
+    color: var(--color-error);
+}
+
+.node-panel__label {
+    padding: var(--space-lg) var(--padding-panel-inline) var(--space-xs);
+}
+
+/* Lines up with the rows, with its icon in the margin */
+.input-group .section-toggle {
+    padding-inline: var(--space-md) var(--padding-panel-inline);
+}
+
+.input-row {
+    padding: var(--space-xs) var(--padding-panel-inline);
+}
+
+.input-row__header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    min-height: var(--size-action);
+}
+
+.input-row__name {
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.input-row__source {
+    /* A long source gives way before the name does */
+    flex: 0 1000 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.input-row__number {
+    width: var(--width-number-input);
+    text-align: end;
+}
+
+.input-row__text {
+    width: 100%;
+}
+
+.input-row__vector {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-md);
+}
+
+.input-row__vector .bare-input {
+    width: 100%;
+    text-align: end;
+}
+
+.input-row .v-slider.v-input {
+    margin: 0 var(--space-sm);
+}
+
+/* The icon, not the button around it, ends on the panel's right edge */
+.input-row__pin {
+    margin-inline-end: calc((var(--size-action-icon) - var(--size-action)) / 2);
+}
+
+.output-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-xs) var(--padding-panel-inline);
+}
+
+.output-row__summary {
+    font-size: var(--font-size-sm);
+    text-align: end;
+    color: var(--color-text-muted);
+}

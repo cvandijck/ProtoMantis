@@ -1,0 +1,151 @@
+# Release on a v* tag pushed to main: CHANGELOG gate, full checks, then the wheel and sdist on a GitHub release. Pushing the tag is the approval: nothing waits for a click.
+# The Tag release workflow (tag_release.yaml) pushes the tag and dispatches this one on it, since a
+# tag pushed with GITHUB_TOKEN starts no workflow. See "Releasing" in docs/releasing.md.
+#
+#   Tag vX.Y.Z        GitHub release
+#   Tag vX.Y.Z-rc.N   GitHub prerelease
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  # From tag_release.yaml, on the tag it just pushed. Dispatched on a branch, the changelog job
+  # fails: the ref has to be a v* tag.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One release at a time, never cancelled halfway.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  # First, before anything is built or published: the tag needs its own CHANGELOG section and
+  # must point at a commit on main.
+  changelog:
+    name: changelog
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Ref is a v* tag
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          echo "::error::Run the Release workflow on a v* tag, not $GITHUB_REF_NAME"
+          exit 1
+
+      - name: Tag is on main
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_REF_NAME does not point at a commit on main"
+            exit 1
+          fi
+
+      - name: Version
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$version" == *-* ]]; then prerelease=true; else prerelease=false; fi
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+          echo "Version $version, prerelease: $prerelease"
+
+      - name: Release notes from CHANGELOG.md
+        run: python3 scripts/changelog_section.py "$GITHUB_REF_NAME" > release-notes.md
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: release-notes.md
+
+  checks:
+    name: checks
+    needs: changelog
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # setuptools-scm needs the tags
+
+      - name: Install uv and Python ${{ env.PYTHON_VERSION }}
+        uses: astral-sh/setup-uv@v10.4.2 # no moving major tag after v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+
+      - name: Install package
+        run: make install
+
+      - name: Pre-commit checks
+        run: make pre-commit
+
+      - name: Tests (including slow)
+        run: make test-all
+
+  # Built once; every publish job below ships these same files.
+  build:
+    name: build
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # setuptools-scm reads the version from the tag
+
+      - name: Install uv and Python ${{ env.PYTHON_VERSION }}
+        uses: astral-sh/setup-uv@v10.4.2 # no moving major tag after v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Build wheel and sdist
+        run: uv build --out-dir dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  github-release:
+    name: github-release
+    needs: [changelog, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the release
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-notes
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.changelog.outputs.version }}
+          PRERELEASE: ${{ needs.changelog.outputs.prerelease }}
+        run: |
+          flags=()
+          if [[ "$PRERELEASE" == true ]]; then flags+=(--prerelease --latest=false); fi
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "ProtoMantis $VERSION" --notes-file release-notes.md "${flags[@]}"
+

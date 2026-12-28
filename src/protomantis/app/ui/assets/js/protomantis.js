@@ -1,0 +1,289 @@
+// The gestures and shortcuts that run in the browser alone. ui/scripts.py adds this script and
+// calls it with the names of the state keys and server triggers; templates reach it through
+// `utils.protomantis`.
+function setupProtoMantis(config) {
+    const { keys, triggers, canvasRef, themeStorageKey, maxResults } = config;
+    const trame = window.trame;
+    const getCanvas = () => trame.refs[canvasRef];
+    const getPane = () => document.querySelector('.graph-canvas');
+
+    // ── Values under the pointer ─────────────────────────────────────────────────────────────
+    // One call at a time per input, always with the newest value: a slow graph then skips
+    // steps of a drag instead of falling behind it.
+    const pendingValues = {};
+    const runningInputs = new Set();
+
+    function setDraft(id, value) {
+        const drafts = { ...trame.state.get(keys.drafts) };
+        if (value === undefined) {
+            delete drafts[id];
+        } else {
+            drafts[id] = value;
+        }
+        trame.state.set(keys.drafts, drafts);
+    }
+
+    async function setInput(nodeId, inputName, value) {
+        const id = `${nodeId}.${inputName}`;
+        setDraft(id, value);
+        pendingValues[id] = value;
+        if (runningInputs.has(id)) {
+            return;
+        }
+        runningInputs.add(id);
+        try {
+            while (id in pendingValues) {
+                const next = pendingValues[id];
+                delete pendingValues[id];
+                await trame.trigger(triggers.setInput, [nodeId, inputName, next]);
+            }
+        } finally {
+            runningInputs.delete(id);
+            setDraft(id, undefined);
+        }
+    }
+
+    // ── The library ──────────────────────────────────────────────────────────────────────────
+
+    // The entries that hold every word of the query, best first: names that start with it, then
+    // shorter names, so "cone" gives Cone before vtkConeSource.
+    function searchLibrary(entries, query) {
+        const text = (query || '').trim().toLowerCase();
+        const words = text.split(/\s+/);
+        const found = [];
+        entries.forEach((entry, order) => {
+            const name = entry.name.toLowerCase();
+            const all = `${name} ${entry.category.toLowerCase()} ${entry.summary.toLowerCase()}`;
+            if (!words.every((word) => all.includes(word))) {
+                return;
+            }
+            const bareName = name.replace(/^(vtk|np\.)/, '');
+            let rank = 3;
+            if (name === text) {
+                rank = 0;
+            } else if (name.startsWith(text) || bareName.startsWith(text)) {
+                rank = 1;
+            } else if (name.includes(text)) {
+                rank = 2;
+            }
+            found.push({ entry, rank, order });
+        });
+        found.sort(
+            (a, b) =>
+                a.rank - b.rank ||
+                (a.rank && a.rank < 3 ? a.entry.name.length - b.entry.name.length : 0) ||
+                a.order - b.order,
+        );
+        return found.slice(0, maxResults).map((item) => item.entry);
+    }
+
+    function groupLibrary(entries) {
+        const groups = new Map();
+        for (const entry of entries) {
+            if (!groups.has(entry.category)) {
+                groups.set(entry.category, []);
+            }
+            groups.get(entry.category).push(entry);
+        }
+        return [...groups].map(([name, items]) => ({ name, items }));
+    }
+
+    // ── The canvas ───────────────────────────────────────────────────────────────────────────
+
+    // Add a node at a point of the page, or in the middle of the canvas.
+    function addNode(componentId, point) {
+        const box = getPane().getBoundingClientRect();
+        const middle = { x: box.left + box.width / 2 - 80, y: box.top + box.height / 2 - 40 };
+        const position = getCanvas().screenToFlowCoordinate(point || middle);
+        trame.trigger(triggers.addNode, [componentId, position.x, position.y]);
+    }
+
+    function addSearchedNode(entry) {
+        const search = trame.state.get(keys.search);
+        if (entry && search) {
+            addNode(entry.id, { x: search.pageX, y: search.pageY });
+        }
+        closeSearch();
+    }
+
+    function openSearch(event) {
+        const box = getPane().getBoundingClientRect();
+        trame.state.set(keys.searchQuery, '');
+        trame.state.set(keys.search, {
+            // Kept inside the canvas, whose edges would cut the list off
+            x: Math.max(8, Math.min(event.clientX - box.left, box.width - 300)),
+            y: Math.max(8, Math.min(event.clientY - box.top, box.height - 340)),
+            pageX: event.clientX,
+            pageY: event.clientY,
+        });
+    }
+
+    function closeSearch() {
+        trame.state.set(keys.search, null);
+    }
+
+    function onNodesChange(changes) {
+        if (!changes.some((change) => change.type === 'select')) {
+            return;
+        }
+        // The canvas applies the changes right after this event
+        setTimeout(() => {
+            const ids = getCanvas().getSelectedNodes.map((node) => node.id);
+            const previous = trame.state.get(keys.selectedIds);
+            if (ids.join() !== previous.join()) {
+                trame.state.set(keys.selectedIds, ids);
+            }
+        });
+    }
+
+    function onDragStop(event) {
+        const positions = {};
+        for (const node of event.nodes) {
+            positions[node.id] = { x: node.position.x, y: node.position.y };
+        }
+        trame.trigger(triggers.moveNodes, [positions]);
+    }
+
+    function removeSelection() {
+        const nodeIds = getCanvas().getSelectedNodes.map((node) => node.id);
+        const wireIds = getCanvas().getSelectedEdges.map((edge) => edge.id);
+        if (nodeIds.length || wireIds.length) {
+            trame.trigger(triggers.removeItems, [nodeIds, wireIds]);
+        }
+    }
+
+    // ── Keyboard ─────────────────────────────────────────────────────────────────────────────
+
+    function onKeyDown(event) {
+        if (event.key === 'Escape') {
+            closeSearch();
+        }
+        // Typing in a field keeps the browser's own keys
+        if (event.target.closest('input, textarea, [contenteditable], .v-overlay')) {
+            return;
+        }
+        const key = event.key.toLowerCase();
+        const hasModifier = event.ctrlKey || event.metaKey;
+        if (key === 'delete' || key === 'backspace') {
+            removeSelection();
+        } else if (hasModifier && (key === 'y' || (key === 'z' && event.shiftKey))) {
+            trame.trigger(triggers.redo);
+        } else if (hasModifier && key === 'z') {
+            trame.trigger(triggers.undo);
+        } else if (hasModifier && key === 'd') {
+            const nodeIds = getCanvas().getSelectedNodes.map((node) => node.id);
+            if (nodeIds.length) {
+                trame.trigger(triggers.duplicateNodes, [nodeIds]);
+            }
+        } else {
+            return;
+        }
+        event.preventDefault();
+    }
+
+    // ── Files ────────────────────────────────────────────────────────────────────────────────
+
+    async function openFile(event) {
+        const input = event.target;
+        const file = input.files[0];
+        if (file) {
+            const content = await file.text();
+            await trame.trigger(triggers.openDocument, [content]);
+            fitCanvas();
+        }
+        // So that the same file can be opened again
+        input.value = '';
+    }
+
+    async function saveFile(name) {
+        const content = await trame.trigger(triggers.serializeDocument);
+        const stem = name.replace(/[^\w.-]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
+        const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
+        downloadUrl(url, `${stem || 'graph'}.json`);
+        URL.revokeObjectURL(url);
+    }
+
+    // The canvas is read right after a render, in the same task: WebGL clears it once shown.
+    function saveScreenshot(viewRef, name) {
+        const view = trame.refs[viewRef];
+        view.render();
+        downloadUrl(view.canvas.toDataURL('image/png'), `${name || 'geometry'}.png`);
+    }
+
+    function downloadUrl(url, fileName) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        link.click();
+    }
+
+    function fitCanvas() {
+        // After the canvas has measured the new nodes
+        setTimeout(() => getCanvas().fitView({ padding: 0.15, maxZoom: 1 }), 200);
+    }
+
+    // ── The handle between the graph and the 3D view ─────────────────────────────────────────
+
+    function startResize(event) {
+        const handle = event.currentTarget;
+        const split = handle.parentElement;
+        handle.setPointerCapture(event.pointerId);
+        const move = (moveEvent) => {
+            const box = split.getBoundingClientRect();
+            const isStacked = getComputedStyle(split).flexDirection === 'column';
+            const share = isStacked
+                ? (moveEvent.clientY - box.top) / box.height
+                : (moveEvent.clientX - box.left) / box.width;
+            const percentage = Math.min(80, Math.max(20, share * 100));
+            split.style.setProperty('--share-graph', `${percentage}%`);
+        };
+        const stop = () => {
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', stop);
+            handle.removeEventListener('pointercancel', stop);
+        };
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('pointerup', stop);
+        handle.addEventListener('pointercancel', stop);
+    }
+
+    // ── The theme, which each browser keeps for itself ───────────────────────────────────────
+
+    function readTheme(fallback) {
+        try {
+            const name = window.localStorage.getItem(themeStorageKey);
+            return ['dark', 'light'].includes(name) ? name : fallback;
+        } catch {
+            return fallback;
+        }
+    }
+
+    function writeTheme(name) {
+        try {
+            window.localStorage.setItem(themeStorageKey, name);
+        } catch {
+            // Storage is off or full: the theme lasts for this page only
+        }
+    }
+
+    document.addEventListener('keydown', onKeyDown);
+
+    trame.utils.protomantis = {
+        addNode,
+        addSearchedNode,
+        closeSearch,
+        fitCanvas,
+        groupLibrary,
+        onDragStop,
+        onNodesChange,
+        openFile,
+        openSearch,
+        readTheme,
+        saveFile,
+        saveScreenshot,
+        searchLibrary,
+        setInput,
+        startResize,
+        writeTheme,
+    };
+}
