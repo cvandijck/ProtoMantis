@@ -1,7 +1,9 @@
 import numpy as np
+from vtkmodules.vtkCommonDataModel import vtkPolyData
 from vtkmodules.vtkFiltersCore import vtkAppendPolyData
 from vtkmodules.vtkFiltersSources import vtkSphereSource
 
+from protomantis.vtk.arrays import cells_from_arrays, points_from_array
 from protomantis.vtk.preview import build_preview
 
 
@@ -33,3 +35,12 @@ def test_browser_gets_cells_that_do_not_depend_on_the_platform():
     assert not preview.GetPolys().IsStorage64Bit()
     # The node's own geometry stays as it was
     assert cells.IsStorage64Bit()
+
+
+def test_browser_can_read_cells_made_from_numpy():
+    mesh = vtkPolyData()
+    mesh.SetPoints(points_from_array(np.eye(3)))
+    mesh.SetPolys(cells_from_arrays([np.array([[0, 1, 2]])]))
+    preview = build_preview(mesh)
+    assert preview is not None
+    assert preview.GetPolys().GetConnectivityArray().GetDataTypeSize() == 4

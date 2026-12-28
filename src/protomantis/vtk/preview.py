@@ -82,14 +82,16 @@ def _compute_normals(preview: vtkPolyData) -> vtkPolyData:
 def _copy_with_compact_cells(preview: vtkPolyData) -> vtkPolyData:
     """Copy geometry with cells that the browser reads as they are.
 
-    Many filters keep their cells in arrays of ``vtkIdType``, which has 64 bits here and 32 in the
-    browser, where such cells come out scrambled. The cells are copied, as nodes share them.
+    Many filters keep their cells in arrays of ``vtkIdType``, and NumPy gives ``long``. Both have 64
+    bits here and 32 in the browser, where such cells come out scrambled. The cells are copied, as
+    nodes share them.
     """
     compact = vtkPolyData()
     compact.ShallowCopy(preview)
     for name in ('Verts', 'Lines', 'Polys', 'Strips'):
         cells = vtkCellArray()
-        cells.DeepCopy(getattr(preview, f'Get{name}')())
-        cells.ConvertToSmallestStorage()
+        # ConvertToSmallestStorage would skip cells made from NumPy arrays
+        cells.Use32BitStorage()
+        cells.Append(getattr(preview, f'Get{name}')())
         getattr(compact, f'Set{name}')(cells)
     return compact
