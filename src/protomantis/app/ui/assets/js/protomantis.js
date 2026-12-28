@@ -2,7 +2,7 @@
 // calls it with the names of the state keys and server triggers; templates reach it through
 // `utils.protomantis`.
 function setupProtoMantis(config) {
-    const { keys, triggers, canvasRef, themeStorageKey, maxResults } = config;
+    const { keys, triggers, canvasRef, themeStorageKey, accentStorageKey, accents, maxResults } = config;
     const trame = window.trame;
     const getCanvas = () => trame.refs[canvasRef];
     const getPane = () => document.querySelector('.graph-canvas');
@@ -247,23 +247,32 @@ function setupProtoMantis(config) {
         handle.addEventListener('pointercancel', stop);
     }
 
-    // ── The theme, which each browser keeps for itself ───────────────────────────────────────
+    // ── The theme and the accent, which each browser keeps for itself ────────────────────────
 
-    function readTheme(fallback) {
+    function readChoice(storageKey, names, fallback) {
         try {
-            const name = window.localStorage.getItem(themeStorageKey);
-            return ['dark', 'light'].includes(name) ? name : fallback;
+            const name = window.localStorage.getItem(storageKey);
+            return names.includes(name) ? name : fallback;
         } catch {
             return fallback;
         }
     }
 
-    function writeTheme(name) {
+    function writeChoice(storageKey, name) {
         try {
-            window.localStorage.setItem(themeStorageKey, name);
+            window.localStorage.setItem(storageKey, name);
         } catch {
-            // Storage is off or full: the theme lasts for this page only
+            // Storage is off or full: the choice lasts for this page only
         }
+    }
+
+    // Everything on the page that has the accent takes it from Vuetify's primary color, except
+    // the logo and the browser tab's icon, which have shades of it.
+    function applyAccent(vuetifyTheme, name) {
+        const { colors, logo } = accents[name];
+        vuetifyTheme.themes.dark.colors.primary = colors.bright;
+        vuetifyTheme.themes.light.colors.primary = colors.deep;
+        document.querySelector('link[rel=icon]').href = logo;
     }
 
     document.addEventListener('keydown', onKeyDown);
@@ -271,19 +280,23 @@ function setupProtoMantis(config) {
     trame.utils.protomantis = {
         addNode,
         addSearchedNode,
+        applyAccent,
         closeSearch,
         fitCanvas,
+        getLogo: (name) => accents[name].logo,
         groupLibrary,
         onDragStop,
         onNodesChange,
         openFile,
         openSearch,
-        readTheme,
+        readAccent: (fallback) => readChoice(accentStorageKey, Object.keys(accents), fallback),
+        readTheme: (fallback) => readChoice(themeStorageKey, ['dark', 'light'], fallback),
         saveFile,
         saveScreenshot,
         searchLibrary,
         setInput,
         startResize,
-        writeTheme,
+        writeAccent: (name) => writeChoice(accentStorageKey, name),
+        writeTheme: (name) => writeChoice(themeStorageKey, name),
     };
 }

@@ -7,11 +7,14 @@ from trame_server import Server
 
 from protomantis.app.state import AppState
 from protomantis.app.ui.actions import GraphActions
-from protomantis.app.ui.style import ASSETS_PATH
+from protomantis.app.ui.logo import build_logo
+from protomantis.app.ui.style import ASSETS_PATH, build_svg_data_uri
+from protomantis.app.ui.themes import ACCENTS
 
 SCRIPT_PATH = ASSETS_PATH / 'js' / 'protomantis.js'
 CANVAS_REF = 'graph_canvas'
 THEME_STORAGE_KEY = 'protomantis.theme'
+ACCENT_STORAGE_KEY = 'protomantis.accent'
 MAX_SEARCH_RESULTS = 60
 
 _ACTIVE_THEME = '$vuetify.theme.global.name'
@@ -39,6 +42,14 @@ def build_script(server: Server, state: AppState, actions: GraphActions) -> clie
         },
         'canvasRef': CANVAS_REF,
         'themeStorageKey': THEME_STORAGE_KEY,
+        'accentStorageKey': ACCENT_STORAGE_KEY,
+        'accents': {
+            name: {
+                'colors': accent.model_dump(),
+                'logo': build_svg_data_uri(build_logo(accent.bright)),
+            }
+            for name, accent in ACCENTS.items()
+        },
         'maxResults': MAX_SEARCH_RESULTS,
     }
     return client.Script(
@@ -46,11 +57,13 @@ def build_script(server: Server, state: AppState, actions: GraphActions) -> clie
     )
 
 
-def build_stored_theme_expression(dark_theme_key: str) -> str:
-    """Client expression: switch to the theme this browser chose before, and tell the server."""
+def build_restore_appearance_expression(dark_theme_key: str, accent_key: str) -> str:
+    """Client expression: apply this browser's own theme and accent, and tell the server."""
     return (
         f'$vuetify.theme.change(utils.protomantis.readTheme({_ACTIVE_THEME})); '
-        f"{dark_theme_key} = {_ACTIVE_THEME} === 'dark';"
+        f"{dark_theme_key} = {_ACTIVE_THEME} === 'dark'; "
+        f'{accent_key} = utils.protomantis.readAccent({accent_key}); '
+        f'utils.protomantis.applyAccent($vuetify.theme, {accent_key});'
     )
 
 
@@ -59,4 +72,12 @@ def build_toggle_theme_expression(dark_theme_key: str) -> str:
     return (
         f'$vuetify.theme.toggle(); utils.protomantis.writeTheme({_ACTIVE_THEME}); '
         f"{dark_theme_key} = {_ACTIVE_THEME} === 'dark';"
+    )
+
+
+def build_choose_accent_expression(accent_key: str, accent: str) -> str:
+    """Client expression: change the accent, keep the choice and tell the server."""
+    return (
+        f"{accent_key} = '{accent}'; utils.protomantis.writeAccent('{accent}'); "
+        f"utils.protomantis.applyAccent($vuetify.theme, '{accent}');"
     )

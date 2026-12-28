@@ -13,6 +13,8 @@ class LayoutState:
     active_tab: str = 'components'
     graph_open: bool = True
     dark_theme: bool = True
+    # One of ui/themes.py's accents
+    accent: str = 'pink'
 
 
 @dataclass

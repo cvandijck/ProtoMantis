@@ -208,16 +208,17 @@ body {
 /* Title bar and footer                                                        */
 /* -------------------------------------------------------------------------- */
 
-/* The icon's shape is a mask (ui/style.py), so it follows the theme's accent */
 .app-logo {
     flex: none;
     width: var(--size-app-logo);
     height: var(--size-app-logo);
     margin-inline-start: var(--space-sm);
-    background-color: var(--color-accent);
 }
 
-.app-logo,
+.accent-menu__logo {
+    margin-inline: 0 var(--space-lg);
+}
+
 .view-icon {
     -webkit-mask: center / contain no-repeat;
     mask: center / contain no-repeat;
