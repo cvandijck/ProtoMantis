@@ -19,6 +19,7 @@ from protomantis.components.python_components import (
     find_component_info,
 )
 from protomantis.components.vtk_components import FUNCTION_CATEGORY, find_vtk_components
+from protomantis.components.vtk_data_components import build_vtk_data_components
 from protomantis.graph.component import Component
 
 LOGGER = logging.getLogger(__name__)
@@ -131,6 +132,8 @@ def build_library(component_paths: Iterable[Path] = ()) -> ComponentLibrary:
             icon=NUMPY_ICON,
         )
         library.add_builder(entry=entry, build_component=build_component)
+    for component in build_vtk_data_components():
+        library.add_component(component)
     for component_id, (category, build_component) in find_vtk_components().items():
         entry = LibraryEntry(
             id=component_id,

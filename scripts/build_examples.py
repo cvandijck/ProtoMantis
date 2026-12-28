@@ -114,6 +114,35 @@ def build_implicit_surface() -> Graph:
     return example.graph
 
 
+def build_wave() -> Graph:
+    """The points of a mesh go through NumPy and back into the mesh."""
+    example = ExampleBuilder()
+    sphere = example.add('vtk.vtkSphereSource', 0, 0, ThetaResolution=48, PhiResolution=96)
+    sphere.shown_inputs = {'Radius'}
+    mesh = example.add('vtk.vtkPolyData', 1, 0)
+    mesh.shown_inputs = {'input'}
+    heights = example.add('numpy.take', 2, 60, indices='2', axis=1)
+    heights.shown_inputs = {'a', 'indices', 'axis'}
+    frequency = example.add('inputs.number_slider', 2, 220, value=25.0, minimum=0.0, maximum=60.0)
+    phases = example.add('numpy.multiply', 3, 150)
+    waves = example.add('numpy.sin', 4, 150)
+    shifts = example.add('numpy.outer', 5, 150, b='0.06, 0, 0')
+    points = example.add('numpy.add', 6, 60)
+    result = example.add('vtk.vtkPolyData', 7, 0, previewed=True)
+    result.shown_inputs = {'input', 'Points'}
+    example.wire(sphere, mesh, 'input')
+    example.wire(mesh, heights, 'a', source_port='Points')
+    example.wire(heights, phases, 'x1')
+    example.wire(frequency, phases, 'x2')
+    example.wire(phases, waves, 'x')
+    example.wire(waves, shifts, 'a')
+    example.wire(mesh, points, 'x1', source_port='Points')
+    example.wire(shifts, points, 'x2')
+    example.wire(mesh, result, 'input')
+    example.wire(points, result, 'Points')
+    return example.graph
+
+
 def main() -> None:
     folder = get_resource_path(EXAMPLES_FOLDER)
     folder.mkdir(parents=True, exist_ok=True)
@@ -121,6 +150,7 @@ def main() -> None:
         ('Twisted tower', build_twisted_tower()),
         ('Beads on a helix', build_beads_on_a_helix()),
         ('Implicit surface', build_implicit_surface()),
+        ('Wave through NumPy', build_wave()),
     ):
         document = build_document(graph=graph, name=name)
         content = document.model_dump_json(indent=2, exclude_none=True)

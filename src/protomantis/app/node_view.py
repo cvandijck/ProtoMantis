@@ -98,7 +98,8 @@ def _build_input_view(node: Node, port: InputPort, sources: list[str]) -> InputV
     if editor == 'text' and isinstance(value, list | tuple | np.ndarray):
         value = ', '.join(f'{number:g}' for number in np.ravel(value))
     elif editor == 'vector' and value is not None:
-        value = [float(number) for number in value]
+        # A coordinate is empty until someone fills in all three
+        value = [number if number == '' else float(number) for number in value]
     minimum, maximum, step = port.type.minimum, port.type.maximum, port.type.step
     if node.component.widget == 'slider' and port.name == 'value':
         # This component's own inputs set the range of its slider

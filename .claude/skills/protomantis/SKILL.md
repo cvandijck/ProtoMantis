@@ -25,6 +25,8 @@ All paths are under `src/protomantis/` unless noted.
 | The JSON file format of a graph | `graph/document.py` |
 | Components from Python functions and classes (`@component`) | `components/python_components.py` |
 | Components from NumPy functions, and from VTK classes by introspection | `components/numpy_components.py`, `components/vtk_components.py` |
+| VTK's data objects as components: their points, cells and named arrays, to NumPy and back | `components/vtk_data_components.py` |
+| NumPy arrays in and out of VTK's classes, on VTK's own adaptors, with checks | `vtk/arrays.py` |
 | The app's own components: sliders, toggle, vector, panel | `components/inputs.py` |
 | All components, built on first use; loading component files | `components/library.py` |
 | The VTK renderer, camera and axes | `vtk/engine.py` |

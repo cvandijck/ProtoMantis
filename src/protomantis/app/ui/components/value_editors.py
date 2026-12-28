@@ -68,7 +68,7 @@ class NumberInput(html.Input):
 class VectorInput(html.Div):
     def __init__(self, state: TypedState[GraphState]) -> None:
         super().__init__(classes='input-row__vector')
-        value = f'({build_value_expression(state)} ?? [0, 0, 0])'
+        value = f"({build_value_expression(state)} ?? ['', '', ''])"
         with self:
             html.Input(
                 v_for="(axis, index) in ['X', 'Y', 'Z']",
@@ -77,7 +77,8 @@ class VectorInput(html.Div):
                 step='any',
                 value=(f'{value}[index]',),
                 change=build_set_expression(
-                    f'{value}.map((old, i) => i === index ? Number($event.target.value) : old)'
+                    f'{value}.map((old, i) => i !== index ? old'
+                    " : $event.target.value === '' ? '' : Number($event.target.value))"
                 ),
                 classes='bare-input',
                 raw_attrs=[':aria-label="port.label + \' \' + axis"'],

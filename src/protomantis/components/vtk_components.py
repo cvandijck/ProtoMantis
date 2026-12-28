@@ -15,15 +15,19 @@ from typing import Any
 
 import numpy as np
 from vtkmodules import vtkCommonCore, vtkCommonDataModel
-from vtkmodules.util.numpy_support import numpy_to_vtk
 from vtkmodules.vtkCommonComputationalGeometry import vtkParametricFunction
 from vtkmodules.vtkCommonDataModel import vtkDataObject, vtkDataSet, vtkImplicitFunction
 from vtkmodules.vtkCommonExecutionModel import vtkAlgorithm
-from vtkmodules.vtkCommonMath import vtkMatrix4x4
 from vtkmodules.vtkCommonTransforms import vtkAbstractTransform
 
 from protomantis.graph.component import Component, InputPort, OutputPort
 from protomantis.graph.ports import PortKind, PortType
+from protomantis.vtk.arrays import (
+    cells_from_array,
+    data_array_from_array,
+    matrix_from_array,
+    points_from_array,
+)
 from protomantis.vtk.errors import catch_vtk_errors
 
 SOURCE_CATEGORY = 'VTK sources'
@@ -51,8 +55,17 @@ _METHOD_SIGNATURE = re.compile(r'^\w+\(self,\s*(?P<parameters>.*?)\)\s*->\s*None
 _TEXT_PROPERTY = re.compile(r'(Name|Text|String|Prefix|Pattern)$')
 
 
+# The classes that only hold numbers: a property that takes one takes an array in a graph.
+_ARRAY_BUILDERS: dict[str, Callable[[np.ndarray], Any]] = {
+    'vtkPoints': points_from_array,
+    'vtkCellArray': cells_from_array,
+    'vtkDataArray': data_array_from_array,
+    'vtkMatrix4x4': matrix_from_array,
+}
+
+
 @dataclass(frozen=True)
-class _Property:
+class Property:
     """A setting of a class: its input port, and how to pass a value to the class."""
 
     port: InputPort
@@ -128,7 +141,7 @@ def _get_input_class(algorithm: vtkAlgorithm, index: int) -> type:
 
 
 def _build_component(component_id: str, vtk_class: type, category: str) -> Component:
-    properties = _find_properties(vtk_class)
+    properties = find_properties(vtk_class)
     is_algorithm = issubclass(vtk_class, vtkAlgorithm)
     data_ports = _build_data_ports(vtk_class) if is_algorithm else []
     if is_algorithm:
@@ -170,7 +183,7 @@ def _build_component(component_id: str, vtk_class: type, category: str) -> Compo
         inputs=(*data_ports, *(item.port for item in properties.values())),
         outputs=outputs,
         run=run,
-        description=_get_class_description(vtk_class),
+        description=get_class_description(vtk_class),
         icon='mdi-cube-outline' if is_algorithm else 'mdi-function',
     )
 
@@ -218,15 +231,19 @@ def _copy_output(algorithm: vtkAlgorithm, index: int) -> vtkDataObject:
     return copy
 
 
-def _get_class_description(vtk_class: type) -> str:
+def get_class_description(vtk_class: type) -> str:
     """The class's documentation without its first lines, which repeat the name and superclass."""
-    paragraphs = (vtk_class.__doc__ or '').strip().split('\n\n')
+    # VTK's NumPy adaptors replace some classes by their own, documented as Python classes
+    documented_class = next(
+        owner for owner in vtk_class.__mro__ if owner.__module__.startswith('vtkmodules.vtk')
+    )
+    paragraphs = (documented_class.__doc__ or '').strip().split('\n\n')
     summary = paragraphs[0].partition(' - ')[2].strip()
     details = [text for text in paragraphs[1:] if not text.startswith('Superclass:')]
     return '\n\n'.join([summary[:1].upper() + summary[1:], *details[:2]]).strip()
 
 
-def _find_properties(vtk_class: type) -> dict[str, _Property]:
+def find_properties(vtk_class: type) -> dict[str, Property]:
     """The settings that a class adds to VTK's base classes, by name."""
     base_class = vtkAlgorithm if issubclass(vtk_class, vtkAlgorithm) else vtkCommonCore.vtkObject
     instance = vtk_class()
@@ -245,7 +262,7 @@ def _find_properties(vtk_class: type) -> dict[str, _Property]:
             continue
         port = _build_property_port(vtk_class=vtk_class, instance=instance, name=name)
         if port is not None:
-            properties[port.name] = _Property(
+            properties[port.name] = Property(
                 port=port, set_value=_build_setter(instance=instance, name=name, port=port)
             )
     if base_class is not vtkAlgorithm:
@@ -258,18 +275,18 @@ def _find_properties(vtk_class: type) -> dict[str, _Property]:
             description='The values to contour or cut at.',
         )
         properties.pop('NumberOfContours', None)
-        properties = {port.name: _Property(port=port, set_value=_set_contour_values), **properties}
+        properties = {port.name: Property(port=port, set_value=_set_contour_values), **properties}
 
     # A class with many properties shows only those that need a wire
     if len(properties) > _MAX_SHOWN_PROPERTIES:
         for name, item in properties.items():
             is_shown = item.port.type.kind is PortKind.OBJECT or name == 'ContourValues'
             port = replace(item.port, is_shown=is_shown)
-            properties[name] = _Property(port=port, set_value=item.set_value)
+            properties[name] = Property(port=port, set_value=item.set_value)
     return properties
 
 
-def _find_number_methods(vtk_class: type) -> dict[str, _Property]:
+def _find_number_methods(vtk_class: type) -> dict[str, Property]:
     """The methods that change an instance by numbers alone, such as ``RotateZ`` of a transform.
 
     They keep the order of VTK's headers. For a transform that is moving, turning and scaling, which
@@ -301,32 +318,12 @@ def _find_number_methods(vtk_class: type) -> dict[str, _Property]:
             default=neutral[0] if kind is PortKind.NUMBER else neutral,
             description=_get_description(documentation),
         )
-        methods[name] = _Property(port=port, set_value=partial(_call_with_numbers, name))
+        methods[name] = Property(port=port, set_value=partial(_call_with_numbers, name))
     return methods
 
 
 def _call_with_numbers(method_name: str, instance: Any, value: Any) -> None:
     getattr(instance, method_name)(*np.ravel(value).tolist())
-
-
-def _build_points(array: np.ndarray) -> vtkCommonCore.vtkPoints:
-    points = vtkCommonCore.vtkPoints()
-    rows = np.asarray(array, dtype=float).reshape(-1, 3)
-    points.SetData(numpy_to_vtk(np.ascontiguousarray(rows), deep=True))
-    return points
-
-
-def _build_matrix(array: np.ndarray) -> vtkMatrix4x4:
-    matrix = vtkMatrix4x4()
-    matrix.DeepCopy(np.asarray(array, dtype=float).reshape(16).tolist())
-    return matrix
-
-
-# The classes that only hold numbers: a property that takes one takes an array in a graph.
-_ARRAY_BUILDERS: dict[str, Callable[[np.ndarray], Any]] = {
-    'vtkPoints': _build_points,
-    'vtkMatrix4x4': _build_matrix,
-}
 
 
 def _build_setter(instance: Any, name: str, port: InputPort) -> Callable[[Any, Any], None]:
