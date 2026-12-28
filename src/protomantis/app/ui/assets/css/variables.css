@@ -1,0 +1,87 @@
+:root {
+    /* Typography */
+    --font-size: 13px;
+    --font-size-sm: 12px;
+    --font-size-xs: 10px;
+    --font-size-md: 16px;
+    --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
+    --font-weight-narrow: 200;
+    --font-weight-normal: 400;
+    --font-weight-bold: 500;
+    --letter-spacing-label: 0.08em;
+    --line-height-text: 1.45;
+
+    /* Spacing */
+    --space-xs: 2px;
+    --space-sm: 4px;
+    --space-md: 8px;
+    --space-lg: 12px;
+    --space-xl: 16px;
+    --padding-panel-inline: 16px;
+
+    /* Sizes */
+    --size-app-logo: 22px;
+    --size-action: 28px;
+    --size-action-icon: 16px;
+    --size-row: 28px;
+    --size-viewport-btn: 36px;
+    --size-viewport-icon: 20px;
+    --size-title-bar-btn: 48px;
+    --space-title-bar-end: 4px;
+    /* The toolbar's buttons sit centered under the title bar's last one */
+    --width-viewport-toolbar: calc(
+        2 * (var(--size-title-bar-btn) / 2 + var(--space-title-bar-end) + 1px) + 1px
+    );
+    --size-scrollbar: 8px;
+    --width-name-input: 220px;
+    --width-number-input: 9ch;
+    --lines-description: 5;
+
+    /* The canvas */
+    --share-graph: 55%;
+    --size-pane-min: 280px;
+    --width-node-min: 150px;
+    --width-node-widget: 190px;
+    --height-node-header: 30px;
+    --height-node-row: 22px;
+    --size-handle: 9px;
+    --size-handle-hit: 20px;
+    --width-wire: 1.5px;
+    --width-wire-selected: 2.5px;
+    --width-search: 292px;
+    --height-search-list: 280px;
+    --height-panel-widget: 180px;
+
+    /* Resize handles */
+    --size-resize-line: 1px;
+    --size-resize-line-active: 2px;
+    --size-resize-hit: 8px;
+
+    /* Shape */
+    --border-radius: 6px;
+    --border-radius-btn: 4px;
+    --shadow-menu: 0 4px 16px rgba(0, 0, 0, 0.25);
+    --transition-fast: 0.15s ease;
+    --opacity-disabled: 0.45;
+
+    /* One gray for both themes: the page scrolls outside the themed element */
+    --color-scrollbar: rgba(128, 128, 128, 0.7);
+}
+
+/* Vuetify defines --v-theme-* on the themed element and on each overlay, not on :root, so the
+   colors made from them must be declared there too. */
+.v-theme--dark,
+.v-theme--light {
+    --color-accent: rgb(var(--v-theme-primary));
+    --color-text: rgb(var(--v-theme-on-surface));
+    --color-text-muted: rgba(var(--v-theme-on-surface), 0.55);
+    --color-surface: rgb(var(--v-theme-surface));
+    --color-background: rgb(var(--v-theme-background));
+    --color-hairline: rgba(var(--v-theme-on-surface), 0.09);
+    --color-outline: rgba(var(--v-theme-on-surface), 0.18);
+    --color-row-hover: rgba(var(--v-theme-on-surface), 0.05);
+    --color-row-active: rgba(var(--v-theme-primary), 0.14);
+    --color-wire: rgba(var(--v-theme-on-surface), 0.38);
+    --color-canvas-dot: rgba(var(--v-theme-on-surface), 0.28);
+    --color-error: rgb(var(--v-theme-error));
+}

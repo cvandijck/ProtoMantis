@@ -1,0 +1,233 @@
+/* Type, scrollbars and the pieces that several parts share */
+
+html,
+body {
+    overflow-y: auto;
+    overscroll-behavior: none;
+    font-size: var(--font-size);
+}
+
+.v-application {
+    font-size: var(--font-size);
+    font-weight: var(--font-weight-normal);
+}
+
+@media (pointer: fine) {
+    ::-webkit-scrollbar {
+        width: var(--size-scrollbar);
+        height: var(--size-scrollbar);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        border-radius: calc(var(--size-scrollbar) / 2);
+        background: var(--color-scrollbar);
+    }
+}
+
+.section-label {
+    font-size: var(--font-size-sm);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-label);
+    color: var(--color-text-muted);
+}
+
+.mono {
+    font-family: var(--font-mono);
+}
+
+.hairline.v-divider {
+    opacity: 1;
+    border-color: var(--color-hairline);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Fields and buttons                                                          */
+/* -------------------------------------------------------------------------- */
+
+.v-field,
+.v-field .v-field__input,
+.v-list-item-title {
+    font-size: var(--font-size);
+}
+
+.action-btn.v-btn.v-btn--icon {
+    width: var(--size-action);
+    height: var(--size-action);
+    border-radius: var(--border-radius);
+    color: var(--color-text-muted);
+    transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.action-btn .v-btn__overlay {
+    display: none;
+}
+
+.action-btn .v-icon {
+    font-size: var(--size-action-icon);
+}
+
+.action-btn.v-btn.v-btn--icon:hover {
+    color: var(--color-text);
+    background: var(--color-row-hover);
+}
+
+.action-btn.v-btn.v-btn--icon.text-primary,
+.action-btn.v-btn.v-btn--icon[aria-pressed='true'],
+.action-btn.v-btn.v-btn--icon[aria-expanded='true'] {
+    color: var(--color-accent);
+}
+
+/* A bare value typed in place: underlined, without a field around it */
+.bare-input {
+    min-width: 0;
+    padding: 0;
+    border: none;
+    border-bottom: 1px solid var(--color-outline);
+    outline: none;
+    background: transparent;
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.bare-input::-webkit-outer-spin-button,
+.bare-input::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+}
+
+.bare-input:focus {
+    border-bottom-color: var(--color-accent);
+}
+
+.bare-input::placeholder {
+    color: var(--color-text-muted);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Popup menus: flat, with a hairline border and a soft shadow                 */
+/* -------------------------------------------------------------------------- */
+
+.popup-menu.v-card,
+.popup-menu {
+    padding: var(--space-sm);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--border-radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-menu);
+}
+
+.popup-menu .v-list {
+    padding: 0;
+    background: transparent;
+}
+
+.popup-menu .v-list-item {
+    min-height: var(--size-row);
+    border-radius: var(--border-radius);
+}
+
+.popup-menu .section-label {
+    padding: var(--space-md) var(--space-lg) var(--space-xs);
+}
+
+/* A component in the library or the search */
+.component-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    width: 100%;
+    min-height: var(--size-row);
+    padding: 0 var(--space-md);
+    border: none;
+    border-radius: var(--border-radius);
+    background: transparent;
+    color: var(--color-text);
+    font-size: var(--font-size);
+    text-align: start;
+    cursor: pointer;
+}
+
+.component-row:hover,
+.component-row:focus-visible,
+.component-row--first {
+    outline: none;
+    background: var(--color-row-hover);
+}
+
+.component-row .v-icon {
+    flex: none;
+    font-size: var(--size-action-icon);
+    color: var(--color-text-muted);
+}
+
+.component-row__name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.component-row__category {
+    flex: none;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Title bar and footer                                                        */
+/* -------------------------------------------------------------------------- */
+
+/* The icon's shape is a mask (ui/style.py), so it follows the theme's accent */
+.app-logo {
+    flex: none;
+    width: var(--size-app-logo);
+    height: var(--size-app-logo);
+    margin-inline-start: var(--space-sm);
+    background-color: var(--color-accent);
+}
+
+.app-logo,
+.view-icon {
+    -webkit-mask: center / contain no-repeat;
+    mask: center / contain no-repeat;
+}
+
+.title-bar .v-toolbar-title {
+    flex: none;
+    margin-inline: var(--space-lg);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-narrow);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.title-bar .v-toolbar__append {
+    margin-inline-end: var(--space-title-bar-end);
+}
+
+.title-bar__name {
+    width: var(--width-name-input);
+    border-bottom-color: transparent;
+    font-family: inherit;
+    font-size: var(--font-size);
+    color: var(--color-text-muted);
+}
+
+.title-bar__name:hover {
+    border-bottom-color: var(--color-outline);
+}
+
+.title-bar__file {
+    display: none;
+}
+
+.app-footer.v-footer {
+    gap: var(--space-md);
+    padding: var(--space-xs) var(--space-lg);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}

@@ -1,0 +1,109 @@
+"""The title bar: the drawer, the graph's name and file, undo, and the theme."""
+
+import trame.widgets.vuetify3 as v3
+from trame.widgets import html
+
+from protomantis.app.examples import list_examples
+from protomantis.app.state import AppState
+from protomantis.app.ui.actions import GraphActions
+from protomantis.app.ui.components.action_button import ActionButton
+from protomantis.app.ui.scripts import build_toggle_theme_expression
+
+TITLE = 'ProtoMantis'
+_FILE_INPUT_REF = 'graph_file'
+
+
+class TitleBar(v3.VAppBar):
+    def __init__(self, state: AppState, actions: GraphActions) -> None:
+        super().__init__(density='compact', flat=True, border=True, classes='title-bar')
+        self._state = state
+        self._actions = actions
+        layout = state.layout.name
+        graph = state.graph.name
+
+        with self:
+            with v3.Template(v_slot_prepend=True):
+                ActionButton(
+                    icon='mdi-menu',
+                    label=f"{layout.drawer} ? 'Hide the panels' : 'Show the panels'",
+                    click=f'{layout.drawer} = !{layout.drawer}',
+                    classes='',
+                )
+                html.Div(classes='app-logo', raw_attrs=['aria-hidden="true"'])
+            v3.VToolbarTitle(TITLE)
+            html.Input(
+                classes='bare-input title-bar__name',
+                value=(graph.name,),
+                change=f'{graph.name} = $event.target.value',
+                raw_attrs=['aria-label="Name of the graph"', 'spellcheck="false"'],
+            )
+            v3.VSpacer()
+            with v3.Template(v_slot_append=True):
+                ActionButton(
+                    icon='mdi-undo',
+                    label="'Undo (Ctrl+Z)'",
+                    click=actions.undo,
+                    disabled=(f'!{graph.can_undo}',),
+                    classes='',
+                )
+                ActionButton(
+                    icon='mdi-redo',
+                    label="'Redo (Ctrl+Shift+Z)'",
+                    click=actions.redo,
+                    disabled=(f'!{graph.can_redo}',),
+                    classes='',
+                )
+                self._build_file_menu()
+                ActionButton(
+                    icon='mdi-graph-outline',
+                    label=f"{layout.graph_open} ? 'Hide the graph' : 'Show the graph'",
+                    click=f'{layout.graph_open} = !{layout.graph_open}',
+                    color=(f"{layout.graph_open} ? 'primary' : ''",),
+                    is_pressed=str(layout.graph_open),
+                    classes='',
+                )
+                ActionButton(
+                    icon='mdi-lightbulb',
+                    label=(
+                        f"{layout.dark_theme} ? 'Switch to the light theme'"
+                        " : 'Switch to the dark theme'"
+                    ),
+                    click=build_toggle_theme_expression(str(layout.dark_theme)),
+                    classes='',
+                )
+
+    def _build_file_menu(self) -> None:
+        open_file = f"trame.refs['{_FILE_INPUT_REF}'].click()"
+        html.Input(
+            ref=_FILE_INPUT_REF,
+            type='file',
+            accept='.json',
+            classes='title-bar__file',
+            change='utils.protomantis.openFile($event)',
+        )
+        with v3.VMenu(location='bottom end', offset=4):
+            with v3.Template(v_slot_activator='{ props }'):
+                with v3.VBtn(
+                    icon=True,
+                    variant='text',
+                    v_bind='props',
+                    raw_attrs=['aria-label="Graph files"'],
+                ):
+                    v3.VIcon('mdi-file-outline')
+                    v3.VTooltip(text='Graph files', activator='parent', location='bottom')
+            with v3.VCard(flat=True, classes='popup-menu'), v3.VList(density='compact'):
+                v3.VListItem('New', click=self._actions.create_document)
+                v3.VListItem('Open…', click=open_file)
+                v3.VListItem(
+                    'Save', click=f'utils.protomantis.saveFile({self._state.graph.name.name})'
+                )
+                v3.VDivider(classes='hairline my-1')
+                html.Div('Examples', classes='section-label')
+                for name in list_examples():
+                    v3.VListItem(
+                        name,
+                        click=(
+                            f"trigger('{self.server.trigger_name(self._actions.open_example)}', "
+                            f"['{name}']).then(() => utils.protomantis.fitCanvas())"
+                        ),
+                    )

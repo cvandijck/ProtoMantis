@@ -1,0 +1,276 @@
+"""Editing the graph: each edit changes it, runs what depends on the edit and shows the result."""
+
+import logging
+from collections.abc import Callable
+from typing import Any
+
+from pydantic import ValidationError
+
+from protomantis.app.controller.view import ViewController
+from protomantis.app.examples import load_example
+from protomantis.app.history import History
+from protomantis.app.node_view import build_node_view
+from protomantis.app.scene import GraphScene
+from protomantis.app.state import AppState
+from protomantis.components.library import ComponentLibrary
+from protomantis.graph.document import GraphDocument, build_document, build_graph
+from protomantis.graph.evaluation import GraphEvaluator
+from protomantis.graph.graph import Graph, GraphError, Node, Wire
+
+LOGGER = logging.getLogger(__name__)
+
+# How far a copy lies from its original, on the canvas.
+DUPLICATE_OFFSET = 32.0
+
+
+class GraphController:
+    """Owns the graph that is open. The canvas, the panels and the title bar call it."""
+
+    def __init__(
+        self,
+        state: AppState,
+        library: ComponentLibrary,
+        scene: GraphScene,
+        view: ViewController,
+    ) -> None:
+        self._state = state.graph
+        self._layout_state = state.layout
+        self._library = library
+        self._scene = scene
+        self._view = view
+        self._graph = Graph()
+        self._evaluator = GraphEvaluator(self._graph)
+        self._history = History()
+        self._sync_canvas: Callable[[list[Node], list[Wire], list[str]], None] | None = None
+
+    @property
+    def graph(self) -> Graph:
+        return self._graph
+
+    def register_canvas(
+        self, sync_canvas: Callable[[list[Node], list[Wire], list[str]], None]
+    ) -> None:
+        """Set what draws the nodes and wires, with the ids of the selected nodes."""
+        self._sync_canvas = sync_canvas
+        self._show(is_structure_changed=True)
+
+    # ── Edits ─────────────────────────────────────────────────────────────────────────────────
+
+    def add_node(self, component_id: str, x: float, y: float) -> None:
+        try:
+            component = self._library.get_component(component_id)
+        except KeyError as error:
+            self._report(str(error.args[0]))
+            return
+        self._record()
+        node = self._graph.add_node(component=component, x=x, y=y)
+        self._show(is_structure_changed=True, selected_ids=[node.id])
+
+    def remove_items(self, node_ids: list[str], wire_ids: list[str]) -> None:
+        self._record()
+        for wire_id in wire_ids:
+            wire = self._graph.remove_wire(wire_id)
+            if wire is not None:
+                self._evaluator.invalidate(wire.target)
+                self._restore_preview(wire.source)
+        for node_id in node_ids:
+            if node_id not in self._graph:
+                continue
+            sources = {wire.source for wire in self._graph.list_wires_to(node_id)}
+            self._evaluator.invalidate(node_id)
+            self._graph.remove_node(node_id)
+            for source in sources:
+                self._restore_preview(source)
+        self._show(is_structure_changed=True, selected_ids=[])
+
+    def duplicate_nodes(self, node_ids: list[str]) -> None:
+        """Copy nodes with their values, and the wires that run into them."""
+        self._record()
+        copies = {}
+        for node_id in node_ids:
+            original = self._graph.get_node(node_id)
+            copy = self._graph.add_node(
+                component=original.component,
+                x=original.x + DUPLICATE_OFFSET,
+                y=original.y + DUPLICATE_OFFSET,
+            )
+            copy.values = dict(original.values)
+            copy.shown_inputs = set(original.shown_inputs)
+            copies[node_id] = copy.id
+        for wire in self._graph.wires:
+            if wire.target in copies:
+                self._graph.add_wire(
+                    source=copies.get(wire.source, wire.source),
+                    source_port=wire.source_port,
+                    target=copies[wire.target],
+                    target_port=wire.target_port,
+                )
+        self._show(is_structure_changed=True, selected_ids=list(copies.values()))
+
+    def connect(self, connection: dict[str, str]) -> None:
+        """Add the wire that a person drew, as the canvas describes it."""
+        previous = self._build_document()
+        try:
+            wire = self._graph.add_wire(
+                source=connection['source'],
+                source_port=connection['sourceHandle'],
+                target=connection['target'],
+                target_port=connection['targetHandle'],
+            )
+        except GraphError as error:
+            self._report(str(error))
+            return
+        self._history.record(previous)
+        self._evaluator.invalidate(wire.target)
+        # What goes into another node is a step on the way: the result is what to look at
+        if self._scene.has_preview(wire.source):
+            self._graph.get_node(wire.source).is_previewed = False
+        self._show(is_structure_changed=True)
+
+    def move_nodes(self, positions: dict[str, dict[str, float]]) -> None:
+        self._record()
+        for node_id, position in positions.items():
+            node = self._graph.get_node(node_id)
+            node.x, node.y = position['x'], position['y']
+        self._update_history_state()
+
+    def set_input(self, node_id: str, input_name: str, value: Any) -> None:
+        """Type a value into an input; ``None`` or an empty text brings back the default."""
+        # The browser can still send a value for a node that was just removed
+        if node_id not in self._graph:
+            return
+        self._record(merge_key=f'{node_id}.{input_name}')
+        node = self._graph.get_node(node_id)
+        node.component.get_input(input_name)
+        if value is None or value == '':
+            node.values.pop(input_name, None)
+        else:
+            node.values[input_name] = value
+        self._evaluator.invalidate(node_id)
+        self._show(is_structure_changed=False)
+
+    def toggle_preview(self, node_id: str) -> None:
+        self._record()
+        node = self._graph.get_node(node_id)
+        node.is_previewed = not node.is_previewed
+        self._show(is_structure_changed=False)
+
+    def toggle_shown_input(self, node_id: str, input_name: str) -> None:
+        """Show an input on its node, or keep it to the Node tab. A wired input stays."""
+        node = self._graph.get_node(node_id)
+        wires = self._graph.list_wires_to(node_id)
+        if any(wire.target_port == input_name for wire in wires):
+            return
+        self._record()
+        node.shown_inputs ^= {input_name}
+        self._show(is_structure_changed=True)
+
+    # ── Documents ─────────────────────────────────────────────────────────────────────────────
+
+    def undo(self) -> None:
+        if self._history.can_undo:
+            self._load_document(self._history.undo(self._build_document()))
+
+    def redo(self) -> None:
+        if self._history.can_redo:
+            self._load_document(self._history.redo(self._build_document()))
+
+    def create_document(self) -> None:
+        self._record()
+        self._load_document(GraphDocument(), is_fitted=True)
+
+    def open_document(self, content: str) -> None:
+        """Open a graph from the text of its file."""
+        try:
+            document = GraphDocument.model_validate_json(content)
+        except ValidationError as error:
+            LOGGER.info('Not a graph file: %s', error)
+            self._report("Can't open the file: it is not a ProtoMantis graph")
+            return
+        previous = self._build_document()
+        if self._load_document(document, is_fitted=True):
+            self._history.record(previous)
+            self._update_history_state()
+
+    def open_example(self, name: str) -> None:
+        self._record()
+        self._load_document(load_example(name), is_fitted=True)
+
+    def clear_history(self) -> None:
+        """Make the open graph the first, so that undo does not go back past it."""
+        self._history.clear()
+        self._update_history_state()
+
+    def serialize_document(self) -> str:
+        """The text of the open graph's file."""
+        return self._build_document().model_dump_json(indent=2, exclude_none=True)
+
+    def _build_document(self) -> GraphDocument:
+        return build_document(graph=self._graph, name=self._state.data.name)
+
+    def _load_document(self, document: GraphDocument, is_fitted: bool = False) -> bool:
+        """Replace the graph by that of a document; return whether the document was valid."""
+        try:
+            graph = build_graph(document=document, get_component=self._library.get_component)
+        except GraphError as error:
+            self._report(str(error))
+            return False
+        self._graph = graph
+        self._evaluator = GraphEvaluator(graph)
+        self._state.data.name = document.name
+        selected_ids = [node_id for node_id in self._state.data.selected_ids if node_id in graph]
+        self._show(is_structure_changed=True, selected_ids=selected_ids, is_fitted=is_fitted)
+        return True
+
+    # ── Showing the result ────────────────────────────────────────────────────────────────────
+
+    def _record(self, merge_key: str | None = None) -> None:
+        self._history.record(self._build_document(), merge_key=merge_key)
+
+    def _restore_preview(self, node_id: str) -> None:
+        """Show a node again once nothing uses it: connecting it had hidden it."""
+        if node_id in self._graph and not self._graph.list_wires_from(node_id):
+            self._graph.get_node(node_id).is_previewed = True
+
+    def _report(self, message: str) -> None:
+        self._state.data.message = message
+        self._state.data.has_message = True
+
+    def _update_history_state(self) -> None:
+        self._state.data.can_undo = self._history.can_undo
+        self._state.data.can_redo = self._history.can_redo
+
+    def _show(
+        self,
+        is_structure_changed: bool,
+        selected_ids: list[str] | None = None,
+        is_fitted: bool = False,
+    ) -> None:
+        """Run what is out of date, and bring the canvas, the panels and the 3D view up to date.
+
+        ``is_structure_changed`` tells that nodes, wires or ports were added or removed, which the
+        canvas has to draw again.
+        """
+        was_empty = self._scene.is_empty
+        self._evaluator.evaluate()
+        self._scene.update(nodes=self._graph.nodes, get_result=self._evaluator.get_result)
+
+        state = self._state.data
+        if selected_ids is not None:
+            state.selected_ids = selected_ids
+        state.nodes = {
+            node.id: build_node_view(
+                node=node,
+                graph=self._graph,
+                result=self._evaluator.get_result(node.id),
+                has_preview=self._scene.has_preview(node.id),
+            ).model_dump(mode='json')
+            for node in self._graph.nodes
+        }
+        self._update_history_state()
+        if is_structure_changed and self._sync_canvas is not None:
+            self._sync_canvas(self._graph.nodes, self._graph.wires, list(state.selected_ids))
+        self._view.update()
+        # The first geometry in an empty view can lie anywhere
+        if is_fitted or (was_empty and not self._scene.is_empty):
+            self._view.fit_view()
