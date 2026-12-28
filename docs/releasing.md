@@ -56,10 +56,12 @@ What the workflow does, in order; a failing step stops everything after it:
 | `changelog` | Fails unless the tag points at a commit on `main` and `CHANGELOG.md` has a non-empty `## [X.Y.Z]` section (`scripts/changelog_section.py`). Runs before anything is built. |
 | `checks` | Pre-commit and the full test suite, slow tests included. |
 | `build` | The wheel and the sdist, built once from the tag. |
+| `image` | Builds the Docker image, opens the app from it in a browser, and pushes that same image to `ghcr.io/cvandijck/protomantis` as `X.Y.Z`, and as `latest` unless it is an `-rc` tag. |
 | `github-release` | A GitHub release named "ProtoMantis X.Y.Z" with the CHANGELOG section as notes and the wheel and sdist attached; a prerelease for `-rc` tags. |
 
 ## One-time setup on GitHub
 
 - **Ruleset on `main`**: require a pull request and the `checks` status check (from the CI workflow), and block force pushes. Don't require the Docker workflow's `image` check: it runs only when the image's files change.
+- **Package visibility**: GitHub may keep a new package private. After the first release, open the `protomantis` package's settings and set it to public, so that `docker pull` works without a login.
 - **Labels** used by `docs/agents/issue-tracker.md`: `bug`, `enhancement`, `chore`, `documentation`, `needs-refinement`, `ready`, `blocked`, `priority:high`, `priority:medium`, `priority:low`, `on-hold`, `wayfinder:map`.
 - **Tag protection** (optional): a ruleset on `v*` tags so only maintainers can push them, since a tag releases.
