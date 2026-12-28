@@ -16,6 +16,10 @@ def test_typed_array_keeps_its_shape(text: str, expected: object):
     np.testing.assert_array_equal(parse_array(text), expected)
 
 
+def test_whole_numbers_can_be_a_shape():
+    assert np.ones(parse_array('2, 3')).shape == (2, 3)
+
+
 def test_text_is_not_an_array():
     with pytest.raises(ValueError):
         parse_array('one, two')

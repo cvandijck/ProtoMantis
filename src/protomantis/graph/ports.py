@@ -169,23 +169,31 @@ _CONVERTERS: dict[PortKind, Callable[[Any, PortType], Any]] = {
 def parse_array(text: str) -> np.ndarray:
     """Read numbers separated by commas or spaces, with a semicolon between rows.
 
-    One number gives an array without dimensions, so it broadcasts as a number does.
+    One number gives an array without dimensions, so it broadcasts as a number does. Whole
+    numbers stay whole, as NumPy needs them for shapes and indices.
 
     Raises:
         PortValueError: If the text holds something else, or rows of different lengths.
     """
     try:
         rows = [
-            [float(number) for number in row.replace(',', ' ').split()]
+            [_parse_number(number) for number in row.replace(',', ' ').split()]
             for row in text.split(';')
             if row.strip()
         ]
-        array = np.array(rows[0] if len(rows) == 1 else rows, dtype=float)
+        array = np.array(rows[0] if len(rows) == 1 else rows)
     except ValueError as error:
         raise PortValueError(
             f"Can't read {text!r}: type numbers such as 1, 2, 3, with ; between rows"
         ) from error
     return array.reshape(()) if array.size == 1 else array
+
+
+def _parse_number(text: str) -> float:
+    try:
+        return int(text)
+    except ValueError:
+        return float(text)
 
 
 def split_items(value: Any, port_type: PortType) -> Sequence[Any] | None:
