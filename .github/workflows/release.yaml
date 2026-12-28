@@ -1,9 +1,10 @@
-# Release on a v* tag pushed to main: CHANGELOG gate, full checks, then the wheel and sdist on a GitHub release. Pushing the tag is the approval: nothing waits for a click.
+# Release on a v* tag pushed to main: CHANGELOG gate, full checks, then the
+# Docker image on GitHub's registry and the wheel and sdist on a GitHub release. Pushing the tag is the approval: nothing waits for a click.
 # The Tag release workflow (tag_release.yaml) pushes the tag and dispatches this one on it, since a
 # tag pushed with GITHUB_TOKEN starts no workflow. See "Releasing" in docs/releasing.md.
 #
-#   Tag vX.Y.Z        GitHub release
-#   Tag vX.Y.Z-rc.N   GitHub prerelease
+#   Tag vX.Y.Z        Image :X.Y.Z and :latest, GitHub release
+#   Tag vX.Y.Z-rc.N   Image :X.Y.Z-rc.N, GitHub prerelease
 
 name: Release
 
@@ -24,6 +25,7 @@ concurrency:
 
 env:
   PYTHON_VERSION: "3.12"
+  IMAGE: ghcr.io/cvandijck/protomantis
 
 jobs:
   # First, before anything is built or published: the tag needs its own CHANGELOG section and
@@ -121,9 +123,52 @@ jobs:
           path: dist/
           if-no-files-found: error
 
+  # Pushes the very image that the test opened, not a second build.
+  image:
+    name: image
+    needs: [changelog, checks, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write # push to GitHub's registry
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # setuptools-scm reads the version from the tag
+
+      - name: Install uv and Python ${{ env.PYTHON_VERSION }}
+        uses: astral-sh/setup-uv@v10.4.2 # no moving major tag after v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+
+      - name: Build the image
+        run: make build-docker
+
+      - name: Install Chromium
+        run: uv run playwright install --with-deps chromium
+
+      - name: Open the app from the image
+        run: make test-docker
+
+      - name: Push the image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.changelog.outputs.version }}
+          PRERELEASE: ${{ needs.changelog.outputs.prerelease }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          tags=("$VERSION")
+          if [[ "$PRERELEASE" == false ]]; then tags+=(latest); fi
+          for tag in "${tags[@]}"; do
+            docker tag protomantis "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
+          done
+
   github-release:
     name: github-release
-    needs: [changelog, build]
+    needs: [changelog, build, image]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

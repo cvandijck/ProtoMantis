@@ -25,6 +25,8 @@ uv run protomantis --components examples/my_components.py  # adds your own compo
 
 The 3D view runs in the browser, on VTK's WebAssembly build. The first start downloads it from gitlab.kitware.com; without access to that site, unpack the build in a folder and point `VTK_WASM_DIR_OVERRIDE` at it.
 
+To run it in Docker, with a graph of its own for every browser: [docs/docker.md](docs/docker.md).
+
 | To | Do |
 |---|---|
 | Add a component | Double-click the canvas and type, or pick one in the Components tab |

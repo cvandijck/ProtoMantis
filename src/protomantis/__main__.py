@@ -55,6 +55,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument('--port', type=int, default=8080, help='Port to serve on (default: 8080)')
     parser.add_argument('--no-browser', action='store_true', help="Don't open a browser")
+    # trame reads this one by itself
+    parser.add_argument('--authKey', help='Key that a browser needs to connect')
     parser.add_argument('--log-file', type=Path, help='Also write the log to this file')
     parser.add_argument('--log-level', default='INFO', help='DEBUG, INFO, WARNING or ERROR')
     parser.add_argument('--version', action='version', version=f'%(prog)s {__version__}')

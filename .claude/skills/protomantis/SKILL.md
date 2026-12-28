@@ -40,6 +40,7 @@ All paths are under `src/protomantis/` unless noted.
 | Example graphs (generated) | `scripts/build_examples.py`, `data/examples/` |
 | Errors that end the console script with an exit code (`CodedError`) | `exceptions.py` |
 | Files shipped with the package (`get_resource_path`) | `resources.py`, `data/` |
+| The Docker image: Apache, the launcher of a process per browser session, and its test (ADR 0005) | `Dockerfile`, `docker/`, `tests/docker_tests/` |
 | Release notes from `CHANGELOG.md`, the release gate | `scripts/changelog_section.py` |
 
 ## Package boundaries
