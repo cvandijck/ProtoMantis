@@ -14,14 +14,14 @@ IMAGE = os.environ.get('PROTOMANTIS_TEST_IMAGE', '')
 
 pytestmark = pytest.mark.skipif(not IMAGE, reason='PROTOMANTIS_TEST_IMAGE names no image')
 
-COMPONENT = '''
+COMPONENT = """
 from protomantis.components.python_components import component
 
 
 @component(name='Mounted component')
 def double(value: float) -> float:
     return 2 * value
-'''
+"""
 
 
 def run_docker(*arguments: str) -> str:
@@ -45,10 +45,8 @@ def app_url(tmp_path_factory: pytest.TempPathFactory) -> Generator[str]:
             '--env', 'PROTOMANTIS_COMPONENT_PATHS=["/components"]',
             IMAGE,
         )  # fmt: skip
-        wait_until(
-            lambda: run_docker('inspect', '--format', '{{.State.Health.Status}}', name) == 'healthy',
-            'the container is not healthy',
-        )
+        health = ('inspect', '--format', '{{.State.Health.Status}}', name)
+        wait_until(lambda: run_docker(*health) == 'healthy', 'the container is not healthy')
         address = '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'
         yield f'http://{run_docker("inspect", "--format", address, name)}:8080'
         # Shown by pytest when a test fails
