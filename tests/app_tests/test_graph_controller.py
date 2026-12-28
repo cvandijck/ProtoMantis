@@ -14,6 +14,9 @@ from protomantis.resources import get_resource_path
 
 EXAMPLES = sorted(path.stem for path in get_resource_path(EXAMPLES_FOLDER).glob('*.json'))
 
+# In one process: each app copies VTK's browser build into the same folder of trame-vtklocal
+pytestmark = pytest.mark.xdist_group('app')
+
 
 @pytest.fixture(scope='module')
 def app() -> App:

@@ -144,7 +144,7 @@ error-on-warning = true # an unused ignore comment is a warning
 ##  PYTEST  ##
 [tool.pytest.ini_options]
 minversion = '8.0'
-addopts = ['-ra', '-vv', '-n', 'auto', '-m', 'not slow']
+addopts = ['-ra', '-vv', '-n', 'auto', '--dist', 'loadgroup', '-m', 'not slow']
 log_cli = true
 log_cli_level = 'INFO'
 testpaths = ['tests']
