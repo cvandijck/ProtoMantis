@@ -1,0 +1,113 @@
+"""Opens the app from the Docker image, as people get it: ``make test-docker`` after a build."""
+
+import os
+import subprocess
+import time
+import uuid
+from collections.abc import Callable, Generator
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import Browser, Page, sync_playwright
+
+IMAGE = os.environ.get('PROTOMANTIS_TEST_IMAGE', '')
+
+pytestmark = pytest.mark.skipif(not IMAGE, reason='PROTOMANTIS_TEST_IMAGE names no image')
+
+COMPONENT = '''
+from protomantis.components.python_components import component
+
+
+@component(name='Mounted component')
+def double(value: float) -> float:
+    return 2 * value
+'''
+
+
+def run_docker(*arguments: str) -> str:
+    return subprocess.run(
+        ['docker', *arguments], check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+
+@pytest.fixture(scope='module')
+def app_url(tmp_path_factory: pytest.TempPathFactory) -> Generator[str]:
+    """The app in a container that can't reach the internet, so any download would fail."""
+    folder: Path = tmp_path_factory.mktemp('components')
+    folder.chmod(0o755)
+    (folder / 'mine.py').write_text(COMPONENT, encoding='utf-8')
+    name = f'protomantis-test-{uuid.uuid4().hex[:8]}'
+    run_docker('network', 'create', '--internal', name)
+    try:
+        run_docker(
+            'run', '--detach', '--name', name, '--network', name,
+            '--volume', f'{folder}:/components:ro',
+            '--env', 'PROTOMANTIS_COMPONENT_PATHS=["/components"]',
+            IMAGE,
+        )  # fmt: skip
+        wait_until(
+            lambda: run_docker('inspect', '--format', '{{.State.Health.Status}}', name) == 'healthy',
+            'the container is not healthy',
+        )
+        address = '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'
+        yield f'http://{run_docker("inspect", "--format", address, name)}:8080'
+        # Shown by pytest when a test fails
+        print(run_docker('logs', name))
+    finally:
+        subprocess.run(['docker', 'rm', '--force', name], check=False, capture_output=True)
+        run_docker('network', 'rm', name)
+
+
+@pytest.fixture(scope='module')
+def browser() -> Generator[Browser]:
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            executable_path=os.environ.get('CHROMIUM_PATH'),
+            # Draw the 3D view without a GPU
+            args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-proxy-server'],
+        )
+        yield browser
+        browser.close()
+
+
+def open_app(browser: Browser, url: str) -> Page:
+    """The app in a browser of its own, with its start graph drawn."""
+    page = browser.new_context(viewport={'width': 1400, 'height': 800}).new_page()
+    with page.expect_response('**/vtk-wasm.tgz', timeout=60_000) as response:
+        page.goto(url)
+    assert response.value.ok
+    page.locator('.graph-node').first.wait_for()
+    return page
+
+
+def is_same_view(first: Page, second: Page) -> bool:
+    """Whether two browsers show the same in their 3D views."""
+    screenshots = [page.locator('.viewport').screenshot() for page in (first, second)]
+    return screenshots[0] == screenshots[1]
+
+
+def wait_until(condition: Callable[[], bool], message: str) -> None:
+    deadline = time.monotonic() + 30
+    while not condition():
+        assert time.monotonic() < deadline, message
+        time.sleep(1)
+
+
+def test_each_browser_has_its_own_graph_and_3d_view(app_url: str, browser: Browser):
+    first, second = open_app(browser, app_url), open_app(browser, app_url)
+    first.wait_for_timeout(5000)
+    wait_until(lambda: is_same_view(first, second), 'the browsers start with different views')
+    num_nodes = second.locator('.graph-node').count()
+
+    first.locator('.graph-node__name', has_text='vtkRotationalExtrusionFilter').click()
+    first.keyboard.press('Delete')
+    # The tower leaves one view only; without a working 3D view, both would stay empty
+    wait_until(lambda: not is_same_view(first, second), 'the 3D view did not change')
+    assert first.locator('.graph-node').count() == num_nodes - 1
+    assert second.locator('.graph-node').count() == num_nodes
+
+
+def test_mounted_components_are_in_the_library(app_url: str, browser: Browser):
+    page = open_app(browser, app_url)
+    page.get_by_placeholder('Search components').fill('Mounted')
+    page.locator('.component-row', has_text='Mounted component').wait_for()

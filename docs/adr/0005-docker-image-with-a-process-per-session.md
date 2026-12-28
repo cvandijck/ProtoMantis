@@ -1,0 +1,31 @@
+# ADR 0005: A Docker image with a process per browser session
+
+- **Status:** Accepted
+- **Date:** 2026-12-28
+- **Deciders:** ProtoMantis developers
+- **References:** `Dockerfile`, `docker/`, `docs/docker.md`, ADR 0003, [trame's deployment guide](https://kitware.github.io/trame/guide/deployment/)
+
+## Context
+
+One ProtoMantis process holds one graph (ADR 0003), so everyone who opens it edits the same one. The image also has to bring VTK's browser build, which the app otherwise downloads at its first start.
+
+## Decision
+
+- `wslink`'s launcher, which trame installs anyway, starts a `protomantis` process per browser session. Apache serves the page and passes each websocket to its process.
+- The image is Ubuntu 24.04 with its own Python 3.12, `libx11-6`, which VTK crashes without, and VTK's 32-bit browser build. Everything in it runs as an unprivileged user.
+- A test opens the app from the image in a browser, while the container can't reach the internet. A release pushes that same image to GitHub's registry, which needs no other account.
+- Base images come from GitHub's and Amazon's registries, as Docker Hub limits downloads without a login.
+
+## Consequences
+
+- A session is a process of about 230 MB, part of it shared with the others, and starts in one or two seconds. Reloading the page starts over.
+- The image has no login, and a session can read the container's files: a public server needs a proxy with a login in front.
+- `linux/amd64` only.
+
+## Alternatives considered
+
+| Alternative | Why not |
+| --- | --- |
+| Many graphs in one process | The app's state is one per trame server; a slow graph would hold up everyone. |
+| Kitware's trame images | They bring the same parts on an older Ubuntu, and are not rebuilt on a schedule. |
+| Docker Hub | Needs an account and a token among the repository's secrets. |

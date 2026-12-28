@@ -1,6 +1,6 @@
-# Build the Docker image and run its console script. On pull requests only when the image's own files
-# change: a change in src/ that breaks the image shows up in the weekly run. Nothing is pushed to a
-# registry. Not a required check, since most pull requests don't start it.
+# Build the Docker image and open the app from it in a browser, without internet access. On pull requests only when the image's own files
+# change: a change in src/ that breaks the image shows up in the weekly run, or in a release before
+# it is published. Nothing is pushed to a registry here: release.yaml does that. Not a required check, since most pull requests don't start it.
 
 name: Docker
 
@@ -9,6 +9,8 @@ on:
     branches: ["main"]
     paths:
       - "Dockerfile"
+      - "docker/**"
+      - "tests/docker_tests/**"
       - ".dockerignore"
       - "pyproject.toml"
       - "uv.lock"
@@ -46,5 +48,8 @@ jobs:
       - name: Build the image
         run: make build-docker
 
-      - name: Run the console script
-        run: docker run --rm protomantis --version
+      - name: Install Chromium
+        run: uv run playwright install --with-deps chromium
+
+      - name: Open the app from the image
+        run: make test-docker

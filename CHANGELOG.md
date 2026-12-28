@@ -18,6 +18,7 @@ links at the end of the file.
 - `--components` adds your own Python functions and classes, marked with `@component`.
 - Nodes show the main settings of a VTK class first and keep the rarely used ones under a closed heading.
 - Lists run a node once per item.
+- A Docker image that gives every browser session its own graph and needs no internet access.
 - Undo and redo, saving and opening graphs as JSON, and four examples.
 
 ### Changed

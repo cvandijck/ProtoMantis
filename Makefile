@@ -9,7 +9,7 @@ UV = uv
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install create-env install-project update-project install-pre-commit test test-quiet test-all pre-commit version build-wheels install-wheels build-docker run-app run-docker publish-wheels
+.PHONY: help install create-env install-project update-project install-pre-commit test test-quiet test-all pre-commit version build-wheels install-wheels build-docker test-docker run-app run-docker publish-wheels
 
 help:
 	@echo Available targets:
@@ -26,8 +26,9 @@ help:
 	@echo   build-wheels       - Build the wheel into $(BUILD_WHEEL_DIR)
 	@echo   install-wheels     - Install the built wheel
 	@echo   build-docker       - Build the Docker image as $(DOCKER_TAG)
+	@echo   test-docker        - Open the app from the Docker image in a browser
 	@echo   run-app            - Run the console entry point, pass ARGS
-	@echo   run-docker         - Run the Docker image, pass ARGS
+	@echo   run-docker         - Run the Docker image on http://localhost:8080, pass ARGS for docker run
 	@echo   publish-wheels     - Publish the built wheel
 
 install: create-env install-project install-pre-commit
@@ -78,11 +79,14 @@ install-wheels:
 build-docker:
 	docker build --build-arg VERSION=$(shell $(UV) run python -m setuptools_scm) -t $(DOCKER_TAG) .
 
+test-docker:
+	PROTOMANTIS_TEST_IMAGE=$(DOCKER_TAG) $(UV) run pytest tests/docker_tests $(PYTEST_ARGS)
+
 run-app:
 	$(UV) run python -m protomantis $(ARGS)
 
 run-docker:
-	docker run -it --rm -p 127.0.0.1:8080:8080 $(DOCKER_TAG) $(ARGS)
+	docker run -it --rm -p 127.0.0.1:8080:8080 $(ARGS) $(DOCKER_TAG)
 
 publish-wheels:
 	$(UV) publish $(BUILD_WHEEL_DIR)/*
