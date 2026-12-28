@@ -46,7 +46,10 @@ def app_url(tmp_path_factory: pytest.TempPathFactory) -> Generator[str]:
             IMAGE,
         )  # fmt: skip
         health = ('inspect', '--format', '{{.State.Health.Status}}', name)
-        wait_until(lambda: run_docker(*health) == 'healthy', 'the container is not healthy')
+        wait_until(
+            is_met_func=lambda: run_docker(*health) == 'healthy',
+            message='the container is not healthy',
+        )
         address = '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'
         yield f'http://{run_docker("inspect", "--format", address, name)}:8080'
         # Shown by pytest when a test fails
@@ -84,28 +87,34 @@ def is_same_view(first: Page, second: Page) -> bool:
     return screenshots[0] == screenshots[1]
 
 
-def wait_until(condition: Callable[[], bool], message: str) -> None:
+def wait_until(is_met_func: Callable[[], bool], message: str) -> None:
     deadline = time.monotonic() + 30
-    while not condition():
+    while not is_met_func():
         assert time.monotonic() < deadline, message
         time.sleep(1)
 
 
 def test_each_browser_has_its_own_graph_and_3d_view(app_url: str, browser: Browser):
-    first, second = open_app(browser, app_url), open_app(browser, app_url)
+    first, second = (open_app(browser=browser, url=app_url) for _ in range(2))
     first.wait_for_timeout(5000)
-    wait_until(lambda: is_same_view(first, second), 'the browsers start with different views')
+    wait_until(
+        is_met_func=lambda: is_same_view(first=first, second=second),
+        message='the browsers start with different views',
+    )
     num_nodes = second.locator('.graph-node').count()
 
     first.locator('.graph-node__name', has_text='vtkRotationalExtrusionFilter').click()
     first.keyboard.press('Delete')
     # The tower leaves one view only; without a working 3D view, both would stay empty
-    wait_until(lambda: not is_same_view(first, second), 'the 3D view did not change')
+    wait_until(
+        is_met_func=lambda: not is_same_view(first=first, second=second),
+        message='the 3D view did not change',
+    )
     assert first.locator('.graph-node').count() == num_nodes - 1
     assert second.locator('.graph-node').count() == num_nodes
 
 
 def test_mounted_components_are_in_the_library(app_url: str, browser: Browser):
-    page = open_app(browser, app_url)
+    page = open_app(browser=browser, url=app_url)
     page.get_by_placeholder('Search components').fill('Mounted')
     page.locator('.component-row', has_text='Mounted component').wait_for()
