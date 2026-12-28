@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 ThemeName = Literal['dark', 'light']
-AccentName = Literal['pink', 'lime', 'amber', 'green']
+AccentName = Literal['pink', 'lime', 'amber', 'green', 'blue', 'purple']
 HexColor = Annotated[str, Field(pattern=r'^#[0-9a-fA-F]{6}$')]
 
 
@@ -80,6 +80,8 @@ ACCENTS: dict[str, Accent] = {
     'lime': Accent(bright='#c0e62e', deep='#557200'),
     'amber': Accent(bright='#ffb627', deep='#945300'),
     'green': Accent(bright='#5fd98a', deep='#127245'),
+    'blue': Accent(bright='#45b4ff', deep='#0b63a8'),
+    'purple': Accent(bright='#b67aff', deep='#7626dd'),
 }
 
 

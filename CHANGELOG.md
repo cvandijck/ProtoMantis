@@ -13,7 +13,7 @@ links at the end of the file.
 ## [Unreleased]
 ### Added
 - A web app to design geometry with a graph of components: a canvas, a panel for the selected node and a live 3D view, in a dark and a light theme.
-- Choose the accent color in the title bar: pink, lime, amber or green. The logo and the browser tab's icon take shades of it, and your browser remembers it. `PROTOMANTIS_DEFAULT_ACCENT` sets the color for a first visit.
+- Choose the accent color in the title bar: pink, lime, amber, green, blue or purple. The logo and the browser tab's icon take shades of it, and your browser remembers it. `PROTOMANTIS_DEFAULT_ACCENT` sets the color for a first visit.
 - Components straight from NumPy's functions and VTK's sources, filters and functions, with sliders and a panel for values. NumPy arrays go into the VTK settings that take points or a matrix, and `vtkTransform` moves, turns and scales.
 - Open VTK's data objects, such as `vtkPolyData` and `vtkImageData`: change their points, cells and named arrays with NumPy, or build them from arrays. Polygons are a list of arrays, one per run of the same size.
 - `--components` adds your own Python functions and classes, marked with `@component`.
