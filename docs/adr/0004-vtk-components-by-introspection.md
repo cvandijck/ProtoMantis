@@ -19,6 +19,7 @@ VTK has hundreds of sources and filters, and more with each release. NumPy has h
 - Transforms and implicit functions also get an input per method that takes only numbers, such as `RotateZ`, `Translate` and `Scale` of `vtkTransform`. They run in the order of VTK's headers, so a transform scales first, then turns, then moves. Filters don't get them: there, such methods mostly edit lists, such as `DeleteSeed`.
 - A setting that takes `vtkPoints` or a `vtkMatrix4x4` takes a NumPy array, so that NumPy's results can go into VTK. This is one rule for every class, not a component.
 - Data objects, such as `vtkPolyData`, follow the same rule in both directions: each setting is an input and an output, as a NumPy array where it holds numbers. `vtkPointData` and `vtkCellData` read and set a named array. They change a copy, as other nodes use the same object.
+- Cells, such as the polygons of a mesh, are a list of arrays with a row per cell. Each array holds neighbouring cells of the same size. Grouping all cells of a size would reorder them, and their data relies on the order.
 - Conversion uses the adaptors that VTK ships and builds into its data objects (`vtkmodules.util.data_model`), not the older `numpy_interface.dataset_adapter`, which wraps each object in a second one. `vtk/arrays.py` adds the checks that they leave out: VTK repeats values that don't fit, and reads past the end for a cell on a missing point.
 - What the scan can't reach is solved in the scan, for all classes at once, or by a user's own `@component`.
 
@@ -28,7 +29,9 @@ VTK has hundreds of sources and filters, and more with each release. NumPy has h
 - Names, defaults and messages are those of VTK. Other methods outside `Set`/`Get` pairs are out of reach.
 - Another order of moving and turning takes two `vtkTransformFilter` nodes in a row, or a 4 × 4 matrix.
 - Classes that only measure, such as `vtkMassProperties`, are left out, as they have no output.
-- Cells are a row per cell, so cells of different sizes can't go to NumPy. `vtkTriangleFilter` makes them alike.
+- Cells are always a list of arrays, also when they all have the same size, so that the polygons of several meshes stay apart. A NumPy function runs once per array.
+- A mesh in which the sizes alternate gives many short arrays, and a node runs for at most 2000. `vtkTriangleFilter` makes the cells alike.
+- The cells of several meshes at once are lists in a list, which NumPy's functions refuse. They can go straight into another mesh.
 - Classes that VTK deprecates are left out.
 
 ## Alternatives considered

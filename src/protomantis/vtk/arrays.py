@@ -4,6 +4,7 @@ Importing ``vtkmodules.util.data_model`` gives VTK's data objects a NumPy interf
 ``point_data['name']`` and constructors that take arrays. This adds the checks that they leave out.
 """
 
+from itertools import pairwise
 from typing import Any
 
 import numpy as np
@@ -23,21 +24,44 @@ def points_to_array(points: vtkPoints) -> np.ndarray:
     return np.array(points.GetData()).reshape(-1, 3)
 
 
-def cells_from_array(array: np.ndarray) -> vtkCellArray:
-    """VTK cells from a row per cell, with the numbers of its points."""
-    rows = np.atleast_2d(array).astype(np.int64)
-    num_cells, cell_size = rows.shape
-    return data_model.CellArray(
-        offsets=np.arange(num_cells + 1) * cell_size, connectivity=rows.ravel()
-    )
+def cells_from_arrays(arrays: list[np.ndarray]) -> vtkCellArray:
+    """VTK cells from arrays with a row per cell, holding the numbers of its points.
+
+    Cells of different sizes go in separate arrays; the cells keep the order of the arrays.
+
+    Raises:
+        ValueError: If an array has more than two dimensions.
+    """
+    sizes = [np.empty(0, dtype=np.int64)]
+    point_ids = [np.empty(0, dtype=np.int64)]
+    for array in arrays:
+        if array.ndim < 2 and array.size == 0:
+            continue
+        rows = np.atleast_2d(array).astype(np.int64)
+        if rows.ndim > 2:
+            raise ValueError(f'Cells are a row per cell, not {rows.ndim} dimensions')
+        num_cells, cell_size = rows.shape
+        sizes.append(np.full(num_cells, cell_size))
+        point_ids.append(rows.ravel())
+    offsets = np.concatenate([[0], np.cumsum(np.concatenate(sizes))]).astype(np.int64)
+    return data_model.CellArray(offsets=offsets, connectivity=np.concatenate(point_ids))
 
 
-def cells_to_array(cells: vtkCellArray) -> np.ndarray | None:
-    """A row per cell with the numbers of its points, or ``None`` if the cells differ in size."""
-    cell_size = cells.IsHomogeneous()
-    if cell_size <= 0:
-        return None
-    return np.array(cells.GetConnectivityArray()).reshape(-1, cell_size)
+def cells_to_arrays(cells: vtkCellArray) -> list[np.ndarray]:
+    """An array per run of cells of the same size, with a row per cell.
+
+    Only neighbours are put together, so the cells keep their order, on which their data relies.
+    """
+    offsets = np.array(cells.GetOffsetsArray())
+    if len(offsets) < 2:
+        return []
+    point_ids = np.array(cells.GetConnectivityArray())
+    sizes = np.diff(offsets)
+    starts = [0, *(np.flatnonzero(np.diff(sizes)) + 1).tolist(), len(sizes)]
+    return [
+        point_ids[offsets[start] : offsets[stop]].reshape(stop - start, sizes[start])
+        for start, stop in pairwise(starts)
+    ]
 
 
 def matrix_from_array(array: np.ndarray) -> vtkMatrix4x4:

@@ -136,6 +136,8 @@ def _convert_vector(value: Any, _port_type: PortType) -> tuple[float, float, flo
 def _convert_array(value: Any, _port_type: PortType) -> np.ndarray:
     if isinstance(value, str):
         return parse_array(value)
+    if _is_list_of_array_lists(value):
+        raise PortValueError('These are lists of arrays in a list: a node takes one level of lists')
     array = np.asarray(value)
     if array.dtype.kind not in 'biufc':
         raise PortValueError(f'{describe_value(value)} does not hold numbers')
@@ -199,8 +201,11 @@ def _parse_number(text: str) -> float:
 def split_items(value: Any, port_type: PortType) -> Sequence[Any] | None:
     """The items of a list given to a port that takes one item, or ``None`` for a single item.
 
-    A component runs once per item: ten radii on a sphere give ten spheres.
+    A component runs once per item: ten radii on a sphere give ten spheres. For a port that takes
+    a list of arrays, such as the polygons of a mesh, an item is such a list.
     """
+    if port_type.is_list and _is_list_of_array_lists(value):
+        return value
     if port_type.is_list or port_type.kind is PortKind.ANY:
         return None
     if port_type.kind is PortKind.ARRAY:
@@ -216,6 +221,14 @@ def split_items(value: Any, port_type: PortType) -> Sequence[Any] | None:
         is_one_vector = item_dimensions == 1 and all(np.ndim(item) == 0 for item in value)
         return None if is_one_vector else value
     return None
+
+
+def _is_list_of_array_lists(value: Any) -> bool:
+    return (
+        isinstance(value, list)
+        and all(isinstance(item, list) for item in value)
+        and any(isinstance(array, np.ndarray) for item in value for array in item)
+    )
 
 
 def describe_value(value: Any) -> str:

@@ -23,7 +23,7 @@ from vtkmodules.vtkCommonTransforms import vtkAbstractTransform
 from protomantis.graph.component import Component, InputPort, OutputPort
 from protomantis.graph.ports import PortKind, PortType
 from protomantis.vtk.arrays import (
-    cells_from_array,
+    cells_from_arrays,
     data_array_from_array,
     matrix_from_array,
     points_from_array,
@@ -56,9 +56,9 @@ _TEXT_PROPERTY = re.compile(r'(Name|Text|String|Prefix|Pattern)$')
 
 
 # The classes that only hold numbers: a property that takes one takes an array in a graph.
-_ARRAY_BUILDERS: dict[str, Callable[[np.ndarray], Any]] = {
+_ARRAY_BUILDERS: dict[str, Callable[[Any], Any]] = {
     'vtkPoints': points_from_array,
-    'vtkCellArray': cells_from_array,
+    'vtkCellArray': cells_from_arrays,
     'vtkDataArray': data_array_from_array,
     'vtkMatrix4x4': matrix_from_array,
 }
@@ -365,7 +365,9 @@ def _build_property_port(vtk_class: type, instance: Any, name: str) -> InputPort
     description = _get_description(getattr(vtk_class, f'Set{name}').__doc__ or '')
 
     if len(parameter_types) == 1 and parameter_types[0] in _ARRAY_BUILDERS:
-        return InputPort(name=name, type=PortType(PortKind.ARRAY), description=description)
+        # Cells of different sizes don't fit in one array
+        port_type = PortType(PortKind.ARRAY, is_list=parameter_types[0] == 'vtkCellArray')
+        return InputPort(name=name, type=port_type, description=description)
 
     # An instance of another class, such as the plane of a clip filter
     object_class = _find_function_class(parameter_types[0]) if len(parameter_types) == 1 else None

@@ -14,7 +14,7 @@ links at the end of the file.
 ### Added
 - A web app to design geometry with a graph of components: a canvas, a panel for the selected node and a live 3D view, in a dark and a light theme.
 - Components straight from NumPy's functions and VTK's sources, filters and functions, with sliders and a panel for values. NumPy arrays go into the VTK settings that take points or a matrix, and `vtkTransform` moves, turns and scales.
-- Open VTK's data objects, such as `vtkPolyData` and `vtkImageData`: change their points, cells and named arrays with NumPy, or build them from arrays.
+- Open VTK's data objects, such as `vtkPolyData` and `vtkImageData`: change their points, cells and named arrays with NumPy, or build them from arrays. Polygons are a list of arrays, one per run of the same size.
 - `--components` adds your own Python functions and classes, marked with `@component`.
 - Lists run a node once per item.
 - Undo and redo, saving and opening graphs as JSON, and four examples.

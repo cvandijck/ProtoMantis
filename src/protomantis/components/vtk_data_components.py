@@ -26,7 +26,7 @@ from protomantis.components.vtk_components import (
 from protomantis.graph.component import Component, InputPort, OutputPort
 from protomantis.graph.ports import PortKind, PortType
 from protomantis.vtk.arrays import (
-    cells_to_array,
+    cells_to_arrays,
     data_array_to_array,
     get_named_array,
     points_to_array,
@@ -45,7 +45,7 @@ _SKIPPED_PROPERTIES = {'Editable'}
 _CELL_PROPERTIES = ('Verts', 'Lines', 'Polys', 'Strips')
 _ARRAY_READERS: dict[str, Callable[[Any], Any]] = {
     'Points': points_to_array,
-    **dict.fromkeys(_CELL_PROPERTIES, cells_to_array),
+    **dict.fromkeys(_CELL_PROPERTIES, cells_to_arrays),
     **dict.fromkeys(('XCoordinates', 'YCoordinates', 'ZCoordinates'), data_array_to_array),
 }
 
