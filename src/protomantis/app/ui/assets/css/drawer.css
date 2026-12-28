@@ -53,32 +53,6 @@
     overflow-y: auto;
 }
 
-.library-panel__category {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    width: 100%;
-    padding: var(--space-md);
-    border: none;
-    background: transparent;
-    cursor: pointer;
-}
-
-.library-panel__category:hover,
-.library-panel__category:focus-visible {
-    outline: none;
-    color: var(--color-text);
-}
-
-.library-panel__category .v-icon {
-    font-size: var(--size-action-icon);
-}
-
-.library-panel__count {
-    margin-inline-start: auto;
-    letter-spacing: 0;
-}
-
 .library-panel__empty,
 .node-panel__empty {
     padding: var(--space-lg) var(--padding-panel-inline);
@@ -139,6 +113,11 @@
 
 .node-panel__label {
     padding: var(--space-lg) var(--padding-panel-inline) var(--space-xs);
+}
+
+/* Lines up with the rows, with its icon in the margin */
+.input-group .section-toggle {
+    padding-inline: var(--space-md) var(--padding-panel-inline);
 }
 
 .input-row {

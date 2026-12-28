@@ -17,7 +17,7 @@ import numpy as np
 from vtkmodules import vtkCommonCore, vtkCommonDataModel
 from vtkmodules.vtkCommonComputationalGeometry import vtkParametricFunction
 from vtkmodules.vtkCommonDataModel import vtkDataObject, vtkDataSet, vtkImplicitFunction
-from vtkmodules.vtkCommonExecutionModel import vtkAlgorithm
+from vtkmodules.vtkCommonExecutionModel import vtkAlgorithm, vtkThreadedImageAlgorithm
 from vtkmodules.vtkCommonTransforms import vtkAbstractTransform
 
 from protomantis.graph.component import Component, InputPort, OutputPort
@@ -45,8 +45,13 @@ _MODULE_NAMES = (
 # Classes that are values for a filter's property rather than steps of a pipeline.
 _FUNCTION_CLASSES = (vtkImplicitFunction, vtkParametricFunction, vtkAbstractTransform)
 
-# The most properties a new node shows; a class with more shows its data inputs only.
-_MAX_SHOWN_PROPERTIES = 8
+# Base classes with settings that all their subclasses share, such as the number of threads.
+_SHARED_CLASSES = (*_FUNCTION_CLASSES, vtkThreadedImageAlgorithm)
+
+# A class with more settings than fit keeps the first few as its main ones.
+_MAX_UNGROUPED_SETTINGS = 7
+_NUM_MAIN_SETTINGS = 4
+_MORE_GROUP = 'More'
 # Beyond this, VTK's limits only say that there is none.
 _MAX_SLIDER_LIMIT = 1e6
 
@@ -243,9 +248,11 @@ def find_properties(vtk_class: type) -> dict[str, Property]:
     """The settings that a class adds to VTK's base classes, by name."""
     base_class = vtkAlgorithm if issubclass(vtk_class, vtkAlgorithm) else vtkCommonCore.vtkObject
     instance = vtk_class()
+    # In the order of VTK's headers: the main settings first, and related ones together
+    methods = dict.fromkeys(name for owner in vtk_class.__mro__ for name in vars(owner))
     names = [
         name.removeprefix('Set')
-        for name in dir(vtk_class)
+        for name in methods
         if name.startswith('Set')
         and hasattr(vtk_class, f'Get{name.removeprefix("Set")}')
         and not hasattr(base_class, name)
@@ -261,6 +268,7 @@ def find_properties(vtk_class: type) -> dict[str, Property]:
             properties[port.name] = Property(
                 port=port, set_value=_build_setter(instance=instance, name=name, port=port)
             )
+    properties = _group_properties(vtk_class=vtk_class, properties=properties)
     if base_class is not vtkAlgorithm:
         properties |= _find_number_methods(vtk_class)
     if hasattr(vtk_class, 'SetNumberOfContours') and hasattr(vtk_class, 'SetValue'):
@@ -272,14 +280,36 @@ def find_properties(vtk_class: type) -> dict[str, Property]:
         )
         properties.pop('NumberOfContours', None)
         properties = {port.name: Property(port=port, set_value=_set_contour_values), **properties}
-
-    # A class with many properties shows only those that need a wire
-    if len(properties) > _MAX_SHOWN_PROPERTIES:
-        for name, item in properties.items():
-            is_shown = item.port.type.kind is PortKind.OBJECT or name == 'ContourValues'
-            port = replace(item.port, is_shown=is_shown)
-            properties[name] = Property(port=port, set_value=item.set_value)
     return properties
+
+
+def _group_properties(vtk_class: type, properties: dict[str, Property]) -> dict[str, Property]:
+    """Put the properties that are rarely used in groups, which a new node does not show.
+
+    Those are what a class shares with all of its kind, and what comes late in a long header. An
+    input that needs a wire stays, as it is often what the class is for.
+    """
+    shared = {
+        name: owner.__name__
+        for owner in _SHARED_CLASSES
+        if issubclass(vtk_class, owner)
+        for name in properties
+        if hasattr(owner, f'Set{name}')
+    }
+    settings = [
+        name
+        for name, item in properties.items()
+        if name not in shared and item.port.type.is_editable and item.port.default is not None
+    ]
+    num_main = len(settings) if len(settings) <= _MAX_UNGROUPED_SETTINGS else _NUM_MAIN_SETTINGS
+    groups = {name: f'From {owner}' for name, owner in shared.items()}
+    groups |= dict.fromkeys(settings[num_main:], _MORE_GROUP)
+    return {
+        name: replace(item, port=replace(item.port, group=groups[name], is_shown=False))
+        if name in groups
+        else item
+        for name, item in properties.items()
+    }
 
 
 def _find_number_methods(vtk_class: type) -> dict[str, Property]:

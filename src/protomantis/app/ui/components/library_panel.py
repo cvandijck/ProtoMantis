@@ -5,6 +5,7 @@ from trame.widgets import html
 from trame_server.utils.typed_state import TypedState
 
 from protomantis.app.state import LibraryState
+from protomantis.app.ui.components.section_toggle import SectionToggle
 
 
 class ComponentRow(html.Button):
@@ -69,19 +70,12 @@ class LibraryPanel(html.Div):
                     key=('group.name',),
                 ),
             ):
-                with html.Button(
-                    classes='library-panel__category section-label',
-                    type='button',
-                    click=(
-                        f'{open_categories} = {is_open}'
-                        f' ? {open_categories}.filter((name) => name !== group.name)'
-                        f' : [...{open_categories}, group.name]'
-                    ),
-                    raw_attrs=[f':aria-expanded="{is_open}"'],
-                ):
-                    v3.VIcon(icon=(f"{is_open} ? 'mdi-chevron-down' : 'mdi-chevron-right'",))
-                    html.Span(v_text=('group.name',))
-                    html.Span(v_text=('group.items.length',), classes='library-panel__count mono')
+                SectionToggle(
+                    open_keys=str(open_categories),
+                    key='group.name',
+                    label='group.name',
+                    count='group.items.length',
+                )
                 with v3.Template(v_if=(is_open,)):
                     ComponentRow(
                         entry='entry',

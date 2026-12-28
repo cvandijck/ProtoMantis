@@ -31,6 +31,33 @@ body {
     color: var(--color-text-muted);
 }
 
+/* A heading that opens and closes the rows under it */
+.section-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    width: 100%;
+    padding: var(--space-md);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.section-toggle:hover,
+.section-toggle:focus-visible {
+    outline: none;
+    color: var(--color-text);
+}
+
+.section-toggle .v-icon {
+    font-size: var(--size-action-icon);
+}
+
+.section-toggle__count {
+    margin-inline-start: auto;
+    letter-spacing: 0;
+}
+
 .mono {
     font-family: var(--font-mono);
 }

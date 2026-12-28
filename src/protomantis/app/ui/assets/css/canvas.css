@@ -182,6 +182,12 @@
     background: var(--color-accent);
 }
 
+.graph-node__hidden {
+    padding: 0 var(--space-lg) var(--space-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
 .graph-node__message {
     max-width: var(--width-node-widget);
     padding: var(--space-sm) var(--space-md);

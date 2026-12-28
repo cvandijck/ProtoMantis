@@ -153,3 +153,23 @@ def test_untouched_transform_changes_nothing(library: ComponentLibrary):
     assert defaults['Translate'] == [0.0, 0.0, 0.0]
     (transform,) = component.run({name: value for name, value in defaults.items() if value})
     assert transform.TransformPoint(1.0, 2.0, 3.0) == (1.0, 2.0, 3.0)
+
+
+def test_long_list_of_settings_starts_with_the_main_ones(library: ComponentLibrary):
+    sphere = library.get_component('vtk.vtkSphereSource')
+    main = [port.name for port in sphere.inputs if not port.group]
+    assert main == ['Radius', 'Center', 'ThetaResolution', 'PhiResolution']
+    assert {port.group for port in sphere.inputs if not port.is_shown} == {'More'}
+
+
+def test_settings_shared_by_a_kind_of_class_are_apart(library: ComponentLibrary):
+    ellipsoid = library.get_component('vtk.vtkParametricEllipsoid')
+    groups = {port.name: port.group for port in ellipsoid.inputs}
+    assert groups['XRadius'] == ''
+    assert groups['JoinU'] == 'From vtkParametricFunction'
+
+
+def test_input_that_needs_a_wire_is_a_main_one(library: ComponentLibrary):
+    glyph = library.get_component('vtk.vtkGlyph3D')
+    assert glyph.get_input('SourceTransform').is_shown
+    assert not glyph.get_input('FollowedCameraPosition').is_shown

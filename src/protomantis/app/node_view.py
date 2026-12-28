@@ -32,6 +32,8 @@ class InputView(BaseModel):
     step: float | None
     choices: list[str]
     is_shown: bool
+    is_changed: bool
+    group: str
     # Where the value comes from: "Sphere · result" per wire
     sources: list[str]
 
@@ -52,6 +54,8 @@ class NodeView(BaseModel):
     description: str
     widget: str
     inputs: list[InputView]
+    # The headings over the inputs, after the main ones
+    input_groups: list[str]
     outputs: list[OutputView]
     status: NodeStatus
     message: str
@@ -82,6 +86,7 @@ def build_node_view(node: Node, graph: Graph, result: NodeResult, has_preview: b
         description=component.description,
         widget=component.widget,
         inputs=inputs,
+        input_groups=list(dict.fromkeys(port.group for port in component.inputs if port.group)),
         outputs=_build_output_views(component=component, result=result),
         status=result.status,
         message=result.message,
@@ -121,8 +126,14 @@ def _build_input_view(node: Node, port: InputPort, sources: list[str]) -> InputV
         step=step,
         choices=list(port.type.choices),
         is_shown=port.name in node.shown_inputs,
+        is_changed=_is_changed(node=node, port=port),
+        group=port.group,
         sources=sources,
     )
+
+
+def _is_changed(node: Node, port: InputPort) -> bool:
+    return port.name in node.values and not np.array_equal(node.values[port.name], port.default)
 
 
 def _choose_editor(port: InputPort) -> str:

@@ -40,6 +40,8 @@ class GraphState:
     # Where the search over the canvas is open, or None
     search: dict[str, float] | None = None
     search_query: str = ''
+    # The groups of inputs that are open in the Node tab, by "component id/group"
+    open_groups: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -61,4 +63,5 @@ class AppState:
             self.graph.name.drafts,
             self.graph.name.search,
             self.graph.name.search_query,
+            self.graph.name.open_groups,
         )

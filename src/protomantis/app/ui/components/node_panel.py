@@ -7,6 +7,7 @@ from trame_server.utils.typed_state import TypedState
 from protomantis.app.state import GraphState
 from protomantis.app.ui.actions import GraphActions
 from protomantis.app.ui.components.action_button import ActionButton
+from protomantis.app.ui.components.section_toggle import SectionToggle
 from protomantis.app.ui.components.value_editors import (
     ChoiceSelect,
     NumberInput,
@@ -34,8 +35,8 @@ class NodePanel(html.Div):
                     v_if=('node.inputs.length',),
                     classes='section-label node-panel__label',
                 )
-                with html.Div(v_for='port in node.inputs', key=('port.name',), classes='input-row'):
-                    self._build_input()
+                self._build_inputs("node.inputs.filter((item) => item.group === '')")
+                self._build_input_groups()
                 html.Div('Outputs', classes='section-label node-panel__label')
                 with html.Div(
                     v_for='port in node.outputs',
@@ -86,6 +87,24 @@ class NodePanel(html.Div):
             ),
         )
         v3.VDivider(classes='hairline')
+
+    def _build_input_groups(self) -> None:
+        """The rarely used inputs. A closed group still shows those that affect the result."""
+        open_groups = self._state.name.open_groups
+        key = "node.component_id + '/' + group"
+        is_open = f'{open_groups}.includes({key})'
+        in_group = 'item.group === group'
+        is_kept = '(item.sources.length || item.is_shown || item.is_changed)'
+        num_closed = f'node.inputs.filter((item) => {in_group} && !{is_kept}).length'
+        with html.Div(v_for='group in node.input_groups', key=('group',), classes='input-group'):
+            SectionToggle(open_keys=str(open_groups), key=key, label='group', count=num_closed)
+            self._build_inputs(
+                f'node.inputs.filter((item) => {in_group} && ({is_open} || {is_kept}))'
+            )
+
+    def _build_inputs(self, ports: str) -> None:
+        with html.Div(v_for=f'port in {ports}', key=('port.name',), classes='input-row'):
+            self._build_input()
 
     def _build_input(self) -> None:
         is_free = '!port.sources.length'

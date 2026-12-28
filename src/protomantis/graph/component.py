@@ -21,6 +21,8 @@ class InputPort:
     description: str = ''
     # Whether a new node shows the port; the others are edited in the Node tab only.
     is_shown: bool = True
+    # The heading that the port is under in the Node tab, closed at first; empty for a main input.
+    group: str = ''
 
 
 @dataclass(frozen=True)

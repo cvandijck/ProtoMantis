@@ -127,6 +127,7 @@ class GraphCanvas(html.Div):
                     classes='action-btn graph-node__eye nodrag',
                 )
             self._build_ports()
+            self._build_hidden_count()
             self._build_widget()
             html.Div(
                 v_if=("node.status === 'error'",),
@@ -158,6 +159,20 @@ class GraphCanvas(html.Div):
                 ):
                     html.Span(v_text=('port.label',))
                     flow.Handle(position='right', type='source', id=('port.name',))
+
+    def _build_hidden_count(self) -> None:
+        """How many inputs only the Node tab shows, and how many of those are changed."""
+        hidden = 'node.inputs.filter((item) => !item.is_shown)'
+        num_changed = f'{hidden}.filter((item) => item.is_changed).length'
+        html.Div(
+            v_if=(f'!node.widget && {hidden}.length',),
+            v_text=(
+                f"'+ ' + {hidden}.length + ' more'"
+                f" + ({num_changed} ? ', ' + {num_changed} + ' changed' : '')",
+            ),
+            title='In the Node tab',
+            classes='graph-node__hidden',
+        )
 
     def _build_widget(self) -> None:
         value_port = "port in node.inputs.filter((item) => item.name === 'value')"
