@@ -1,4 +1,4 @@
-"""The title bar: the drawer, the graph's name and file, undo, and the theme."""
+"""The title bar: the drawer, the graph's name and file, undo, the accent and the theme."""
 
 import trame.widgets.vuetify3 as v3
 from trame.widgets import html
@@ -7,7 +7,11 @@ from protomantis.app.examples import list_examples
 from protomantis.app.state import AppState
 from protomantis.app.ui.actions import GraphActions
 from protomantis.app.ui.components.action_button import ActionButton
-from protomantis.app.ui.scripts import build_toggle_theme_expression
+from protomantis.app.ui.scripts import (
+    build_choose_accent_expression,
+    build_toggle_theme_expression,
+)
+from protomantis.app.ui.themes import ACCENTS
 
 TITLE = 'ProtoMantis'
 _FILE_INPUT_REF = 'graph_file'
@@ -29,7 +33,9 @@ class TitleBar(v3.VAppBar):
                     click=f'{layout.drawer} = !{layout.drawer}',
                     classes='',
                 )
-                html.Div(classes='app-logo', raw_attrs=['aria-hidden="true"'])
+                html.Img(
+                    src=(f'utils.protomantis.getLogo({layout.accent})',), alt='', classes='app-logo'
+                )
             v3.VToolbarTitle(TITLE)
             html.Input(
                 classes='bare-input title-bar__name',
@@ -62,6 +68,7 @@ class TitleBar(v3.VAppBar):
                     is_pressed=str(layout.graph_open),
                     classes='',
                 )
+                self._build_accent_menu()
                 ActionButton(
                     icon='mdi-lightbulb',
                     label=(
@@ -107,3 +114,29 @@ class TitleBar(v3.VAppBar):
                             f"['{name}']).then(() => utils.protomantis.fitCanvas())"
                         ),
                     )
+
+    def _build_accent_menu(self) -> None:
+        accent_key = str(self._state.layout.name.accent)
+        with v3.VMenu(location='bottom end', offset=4):
+            with v3.Template(v_slot_activator='{ props }'):
+                with v3.VBtn(
+                    icon=True,
+                    variant='text',
+                    v_bind='props',
+                    raw_attrs=['aria-label="Accent color"'],
+                ):
+                    v3.VIcon('mdi-palette-outline')
+                    v3.VTooltip(text='Accent color', activator='parent', location='bottom')
+            with v3.VCard(flat=True, classes='popup-menu'), v3.VList(density='compact'):
+                for name in ACCENTS:
+                    with v3.VListItem(
+                        name.capitalize(),
+                        active=(f"{accent_key} === '{name}'",),
+                        click=build_choose_accent_expression(accent_key=accent_key, accent=name),
+                    ):
+                        with v3.Template(v_slot_prepend=True):
+                            html.Img(
+                                src=(f"utils.protomantis.getLogo('{name}')",),
+                                alt='',
+                                classes='app-logo accent-menu__logo',
+                            )

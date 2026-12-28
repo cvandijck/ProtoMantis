@@ -1,4 +1,4 @@
-"""The 3D view's controller: camera, theme, axes and the pushes to the browser."""
+"""The 3D view's controller: camera, colors, axes and the pushes to the browser."""
 
 import asyncio
 from typing import Any
@@ -8,7 +8,7 @@ from trame.widgets import vtklocal
 from protomantis.app.config import AppConfig
 from protomantis.app.scene import GraphScene
 from protomantis.app.state import AppState
-from protomantis.app.ui.themes import convert_hex_to_rgb, get_theme
+from protomantis.app.ui.themes import ACCENTS, convert_hex_to_rgb, get_theme
 from protomantis.vtk.engine import RenderEngine
 
 # The direction the camera looks in and which way is up, by view.
@@ -32,7 +32,13 @@ class ViewController:
         self._view: vtklocal.LocalView | None = None
 
         state.layout.data.dark_theme = config.default_theme == 'dark'
-        state.layout.bind_changes({state.layout.name.dark_theme: self._on_appearance_change})
+        state.layout.data.accent = config.default_accent
+        state.layout.bind_changes(
+            {
+                state.layout.name.dark_theme: self._on_appearance_change,
+                state.layout.name.accent: self._on_appearance_change,
+            }
+        )
         state.graph.bind_changes({state.graph.name.selected_ids: self._on_appearance_change})
         state.viewport.bind_changes(
             {
@@ -50,12 +56,13 @@ class ViewController:
 
     def update(self) -> None:
         """Color the scene and send what changed, at most ``max_update_rate`` times a second."""
-        colors = get_theme(self._state.layout.data.dark_theme).colors
+        layout = self._state.layout.data
+        colors = get_theme(layout.dark_theme).colors
         self._render_engine.set_background(convert_hex_to_rgb(colors.viewport))
         self._scene.update_appearance(
             selected_ids=self._state.graph.data.selected_ids,
             color=convert_hex_to_rgb(colors.geometry),
-            selected_color=convert_hex_to_rgb(colors.primary),
+            selected_color=convert_hex_to_rgb(ACCENTS[layout.accent].bright),
             has_edges=self._state.viewport.data.edges_visible,
         )
         self._render_engine.renderer.ResetCameraClippingRange()

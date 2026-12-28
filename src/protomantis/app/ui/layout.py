@@ -14,9 +14,10 @@ from protomantis.app.ui.components.library_panel import LibraryPanel
 from protomantis.app.ui.components.node_panel import NodePanel
 from protomantis.app.ui.components.title_bar import TITLE, TitleBar
 from protomantis.app.ui.components.viewport_toolbar import ViewportToolbar
-from protomantis.app.ui.scripts import build_script, build_stored_theme_expression
-from protomantis.app.ui.style import read_icon_data_uri, read_stylesheet
-from protomantis.app.ui.themes import build_vuetify_themes
+from protomantis.app.ui.logo import build_logo
+from protomantis.app.ui.scripts import build_restore_appearance_expression, build_script
+from protomantis.app.ui.style import build_svg_data_uri, read_stylesheet
+from protomantis.app.ui.themes import ACCENTS, build_vuetify_themes
 
 DRAWER_WIDTH = 300
 
@@ -30,12 +31,14 @@ class AppLayout(VAppLayout):
             vuetify_config={
                 'theme': {
                     'defaultTheme': config.default_theme,
-                    'themes': build_vuetify_themes(),
+                    'themes': build_vuetify_themes(config.default_accent),
                 }
             },
         )
         server.state.trame__title = TITLE
-        server.state.trame__favicon = read_icon_data_uri()
+        server.state.trame__favicon = build_svg_data_uri(
+            build_logo(ACCENTS[config.default_accent].bright)
+        )
         self._config = config
         self._app_state = state
         self._controller = controller
@@ -43,7 +46,10 @@ class AppLayout(VAppLayout):
         with self:
             build_script(server=server, state=state, actions=controller.graph)
             client.ClientTriggers(
-                mounted=build_stored_theme_expression(str(state.layout.name.dark_theme))
+                mounted=build_restore_appearance_expression(
+                    dark_theme_key=str(state.layout.name.dark_theme),
+                    accent_key=str(state.layout.name.accent),
+                )
             )
             client.Style(read_stylesheet())
             TitleBar(state=state, actions=controller.graph)
