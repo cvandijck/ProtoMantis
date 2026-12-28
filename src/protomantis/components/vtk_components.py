@@ -183,7 +183,7 @@ def _build_component(component_id: str, vtk_class: type, category: str) -> Compo
         inputs=(*data_ports, *(item.port for item in properties.values())),
         outputs=outputs,
         run=run,
-        description=get_class_description(vtk_class),
+        description=_get_class_description(vtk_class),
         icon='mdi-cube-outline' if is_algorithm else 'mdi-function',
     )
 
@@ -231,13 +231,9 @@ def _copy_output(algorithm: vtkAlgorithm, index: int) -> vtkDataObject:
     return copy
 
 
-def get_class_description(vtk_class: type) -> str:
+def _get_class_description(vtk_class: type) -> str:
     """The class's documentation without its first lines, which repeat the name and superclass."""
-    # VTK's NumPy adaptors replace some classes by their own, documented as Python classes
-    documented_class = next(
-        owner for owner in vtk_class.__mro__ if owner.__module__.startswith('vtkmodules.vtk')
-    )
-    paragraphs = (documented_class.__doc__ or '').strip().split('\n\n')
+    paragraphs = (vtk_class.__doc__ or '').strip().split('\n\n')
     summary = paragraphs[0].partition(' - ')[2].strip()
     details = [text for text in paragraphs[1:] if not text.startswith('Superclass:')]
     return '\n\n'.join([summary[:1].upper() + summary[1:], *details[:2]]).strip()

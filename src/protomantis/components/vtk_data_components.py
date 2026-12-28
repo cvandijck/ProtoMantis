@@ -22,7 +22,6 @@ from vtkmodules.vtkCommonDataModel import (
 from protomantis.components.vtk_components import (
     Property,
     find_properties,
-    get_class_description,
 )
 from protomantis.graph.component import Component, InputPort, OutputPort
 from protomantis.graph.ports import PortKind, PortType
@@ -111,7 +110,10 @@ def _build_dataset_component(vtk_class: type[vtkDataSet]) -> Component:
             *(OutputPort(name=name, type=item.port.type) for name, item in properties.items()),
         ),
         run=run,
-        description=get_class_description(vtk_class),
+        description=(
+            f'The parts of a {class_name}, as arrays where they hold numbers. What is wired in'
+            ' replaces that part in a copy; without an input it makes a new one.'
+        ),
         icon=ICON,
     )
 
