@@ -297,6 +297,7 @@ class GraphController:
                 node=node,
                 graph=self._graph,
                 result=self._evaluator.get_result(node.id),
+                input_values=self._evaluator.collect_inputs(node),
                 has_preview=self._scene.has_preview(node.id),
             ).model_dump(mode='json')
             for node in self._graph.nodes

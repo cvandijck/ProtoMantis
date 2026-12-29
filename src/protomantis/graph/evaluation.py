@@ -65,7 +65,7 @@ class GraphEvaluator:
         """Run one node. An error in a component is a result: the rest of the graph still runs."""
         start = time.perf_counter()
         try:
-            inputs = self._collect_inputs(node)
+            inputs = self.collect_inputs(node)
             missing = [
                 port.name
                 for port in node.component.inputs
@@ -87,7 +87,7 @@ class GraphEvaluator:
             status=NodeStatus.OK, outputs=outputs, seconds=time.perf_counter() - start
         )
 
-    def _collect_inputs(self, node: Node) -> dict[str, Any]:
+    def collect_inputs(self, node: Node) -> dict[str, Any]:
         """The values of a node's inputs: from their wires, else as typed, else the default."""
         wires = self._graph.list_wires_to(node.id)
         inputs: dict[str, Any] = {}
