@@ -43,6 +43,16 @@ function setupProtoMantis(config) {
         }
     }
 
+    // The number that someone typed, kept within the limits of its input, as the components do
+    // without a word; an empty field gives null, for the default.
+    function parseNumber(text, port) {
+        if (text === '') {
+            return null;
+        }
+        const number = port.kind === 'integer' ? Math.round(Number(text)) : Number(text);
+        return Math.min(Math.max(number, port.minimum ?? -Infinity), port.maximum ?? Infinity);
+    }
+
     // ── The library ──────────────────────────────────────────────────────────────────────────
 
     // The entries that hold every word of the query, best first: names that start with it, then
@@ -352,6 +362,7 @@ function setupProtoMantis(config) {
         onWireMoveStart,
         openFile,
         openSearch,
+        parseNumber,
         pickUpWire,
         readAccent: (fallback) => readChoice(accentStorageKey, Object.keys(accents), fallback),
         readTheme: (fallback) => readChoice(themeStorageKey, ['dark', 'light'], fallback),

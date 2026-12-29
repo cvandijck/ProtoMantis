@@ -11,13 +11,13 @@ CATEGORY = 'Inputs'
 def number_slider(
     value: float = 1.0, minimum: float = 0.0, maximum: float = 10.0, step: float = 0.01
 ) -> float:
-    """A number to drag. Set its range in the Node tab."""
+    """A number to drag or type. Its arrow shows the range and step."""
     return min(max(value, minimum), maximum)
 
 
 @component(category=CATEGORY, icon='mdi-numeric', widget='slider')
 def integer_slider(value: int = 5, minimum: int = 0, maximum: int = 50, step: int = 1) -> int:
-    """A whole number to drag. Set its range in the Node tab."""
+    """A whole number to drag or type. Its arrow shows the range and step."""
     return min(max(value, minimum), maximum)
 
 

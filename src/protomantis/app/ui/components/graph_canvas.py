@@ -23,6 +23,12 @@ from protomantis.app.ui.scripts import CANVAS_REF
 from protomantis.graph.graph import Node, Wire
 
 _NODE_TYPE = 'component'
+# Client expression: the inputs that a node leaves out until it is unfolded. The value of a slider
+# or toggle is not one of them, as its control is in the node's header.
+_HIDDEN_INPUTS = (
+    "node.inputs.filter((item) => !item.is_shown && !(item.name === 'value'"
+    " && ['slider', 'toggle'].includes(node.widget)))"
+)
 
 
 class GraphCanvas(html.Div):
@@ -142,7 +148,7 @@ class GraphCanvas(html.Div):
                     label="node.is_previewed ? 'Hide in the 3D view' : 'Show in the 3D view'",
                     click=(self._actions.toggle_preview, '[node.id]'),
                     is_pressed='node.is_previewed',
-                    classes='action-btn graph-node__eye nodrag',
+                    classes='action-btn graph-node__header-btn nodrag',
                 )
                 self._build_main_output()
             self._build_ports()
@@ -173,13 +179,20 @@ class GraphCanvas(html.Div):
             ):
                 with v3.Template(v_if=("node.widget === 'slider'",)):
                     ValueSlider(self._state, classes='nodrag')
-                    html.Span(
-                        v_text=(f'Number({value}).toFixed(port.step >= 1 ? 0 : 2)',),
-                        classes='graph-node__value mono',
-                    )
+                    with html.Div(classes='graph-node__editor nodrag'):
+                        NumberInput(self._state)
                 with v3.Template(v_else=True):
                     html.Span(v_text=(f"{value} ? 'On' : 'Off'",), classes='graph-node__name')
                     ValueSwitch(self._state, classes='nodrag')
+            is_unfolded = self._build_unfolded_expression()
+            ActionButton(
+                v_if=(f"node.widget === 'slider' && {_HIDDEN_INPUTS}.length",),
+                icon=(f"{is_unfolded} ? 'mdi-chevron-up' : 'mdi-chevron-down'",),
+                label=f"{is_unfolded} ? 'Hide the range and step' : 'Set the range and step'",
+                click=self._build_fold_expression(),
+                raw_attrs=[f':aria-expanded="{is_unfolded}"'],
+                classes='action-btn graph-node__header-btn nodrag',
+            )
             self._build_main_output()
 
     def _build_main_output(self) -> None:
@@ -195,9 +208,7 @@ class GraphCanvas(html.Div):
     def _build_ports(self) -> None:
         # The others come after the ones that were there, so that unfolding moves no port
         main_inputs = 'node.inputs.filter((item) => item.is_shown)'
-        other_inputs = (
-            f'node.inputs.filter((item) => !item.is_shown && {self._build_unfolded_expression()})'
-        )
+        other_inputs = f'({self._build_unfolded_expression()} ? {_HIDDEN_INPUTS} : [])'
         shown_inputs = f'[...{main_inputs}, ...{other_inputs}]'
         with html.Div(
             v_if=(f'node.outputs.length > 1 || {shown_inputs}.length',),
@@ -232,6 +243,7 @@ class GraphCanvas(html.Div):
         with html.Div(
             v_if=('port.editor && !port.sources.length',), classes='graph-node__editor nodrag'
         ):
+            ValueSlider(self._state, v_if=("port.editor === 'slider'",))
             with v3.Template(v_if=("port.editor === 'number' || port.editor === 'slider'",)):
                 NumberInput(self._state)
             with v3.Template(v_else_if=("port.editor === 'switch'",)):
@@ -246,24 +258,27 @@ class GraphCanvas(html.Div):
     def _build_unfolded_expression(self) -> str:
         return f'{self._state.name.unfolded_ids}.includes(node.id)'
 
+    def _build_fold_expression(self) -> str:
+        """Client expression: unfold the node, or fold it again."""
+        unfolded_ids = self._state.name.unfolded_ids
+        return (
+            f'{unfolded_ids} = {self._build_unfolded_expression()}'
+            f' ? {unfolded_ids}.filter((id) => id !== node.id) : [...{unfolded_ids}, node.id]'
+        )
+
     def _build_fold_toggle(self) -> None:
         """Unfolds the inputs that the node leaves out; tells how many, and how many are changed."""
-        unfolded_ids = self._state.name.unfolded_ids
         is_unfolded = self._build_unfolded_expression()
-        hidden = 'node.inputs.filter((item) => !item.is_shown)'
-        num_changed = f'{hidden}.filter((item) => item.is_changed).length'
+        num_changed = f'{_HIDDEN_INPUTS}.filter((item) => item.is_changed).length'
         with html.Button(
-            v_if=(f"!['slider', 'toggle'].includes(node.widget) && {hidden}.length",),
+            v_if=(f"!['slider', 'toggle'].includes(node.widget) && {_HIDDEN_INPUTS}.length",),
             type='button',
-            click=(
-                f'{unfolded_ids} = {is_unfolded}'
-                f' ? {unfolded_ids}.filter((id) => id !== node.id) : [...{unfolded_ids}, node.id]'
-            ),
+            click=self._build_fold_expression(),
             raw_attrs=[f':aria-expanded="{is_unfolded}"'],
             classes='graph-node__fold',
         ):
             v3.VIcon(icon=(f"{is_unfolded} ? 'mdi-chevron-up' : 'mdi-chevron-down'",))
-            html.Span(v_text=(f"{is_unfolded} ? 'Less' : {hidden}.length + ' more'",))
+            html.Span(v_text=(f"{is_unfolded} ? 'Less' : {_HIDDEN_INPUTS}.length + ' more'",))
             html.Span(
                 v_if=(f'!{is_unfolded} && {num_changed}',),
                 v_text=(f"{num_changed} + ' changed'",),
