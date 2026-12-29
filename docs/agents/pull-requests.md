@@ -34,7 +34,7 @@ When several pull requests for one milestone are made in parallel, and the owner
 
 ## Review
 
-- Comments that start with **Auto-review (Claude)** are the agent's own, posted under the owner's account by `.claude/skills/auto-review/SKILL.md`, which also says how to read their replies, reactions and thread status. An **Unverified decision** comment and a **Refactor** comment wait for the owner; fixes of standards breaches are only counted in the review body.
+- Comments that start with **Auto-review (Claude)** are the agent's own, posted under the owner's account by the `way-of-working:auto-review` skill, which also says how to read their replies, reactions and thread status. An **Unverified decision** comment and a **Refactor** comment wait for the owner; fixes of standards breaches are only counted in the review body.
 - Act on a review only once it is submitted; comments in a pending review may still change. While the owner has a pending review on the PR, replies can't be posted either: agents post as the owner, and GitHub allows one pending review per user.
 - Act on an owner's reply in a thread, or on a 👍 on one of these comments, which confirms its proposal: change the code, file the follow-up issue, explain, or leave it. A thread without either stays as it is, also when its comment arrives as a pull request event. So does a thread the owner resolved: the code is good as it is now.
 - Answer every review comment in its own thread once it is handled: what was done, with the commit, or what was decided and why. A question gets its answer there too.

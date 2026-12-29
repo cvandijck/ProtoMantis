@@ -86,9 +86,17 @@ make help      # every task
 
 - How code is written: [CODING_STANDARDS.md](https://github.com/cvandijck/protomantis/blob/main/CODING_STANDARDS.md)
 - How issues, branches, commits and pull requests work, for people and agents: [AGENTS.md](https://github.com/cvandijck/protomantis/blob/main/AGENTS.md)
-- The agent workflow uses the `mattpocock-skills` Claude Code plugin: `claude plugins install mattpocock-skills`
 - Versions and releases: [docs/releasing.md](https://github.com/cvandijck/protomantis/blob/main/docs/releasing.md)
 - Domain terms and decisions: [GLOSSARY.md](https://github.com/cvandijck/protomantis/blob/main/GLOSSARY.md), [docs/adr/](https://github.com/cvandijck/protomantis/tree/main/docs/adr)
+
+The agent workflow uses the [`way-of-working`](https://github.com/cvandijck/agent-skills) Claude Code plugin. Install it once per computer; it brings the `mattpocock-skills` plugin along:
+
+```console
+claude plugin marketplace add cvandijck/agent-skills
+claude plugin install way-of-working@cvandijck
+```
+
+For cloud sessions, turn on `way-of-working`, `general` and `mattpocock-skills` in your claude.ai account instead. [Install](https://github.com/cvandijck/agent-skills#install) says how, and what to do when the install warns that `mattpocock-skills` is missing.
 
 ## License
 

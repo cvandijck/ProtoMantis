@@ -16,8 +16,8 @@ To create or refine an issue, grill the owner with the `mattpocock-skills:grilli
 
 Prefer one issue or pull request per session. When the owner clearly wants a small change added to the current issue or pull request, add it there; otherwise judge whether it is worth its own session and say which you chose. The owner can always overrule.
 
-- With no task named ("what's next"), follow `.claude/skills/next/SKILL.md`.
-- When the owner ends the session ("wrap up"), follow `.claude/skills/wrap-up/SKILL.md`.
+- With no task named ("what's next"), use the `way-of-working:next` skill.
+- When the owner ends the session ("wrap up"), use the `way-of-working:wrap-up` skill.
 
 ## Working economically
 
@@ -37,7 +37,7 @@ This is a single-context repo; domain docs live at the root (`GLOSSARY.md`) and 
 
 - `.claude/skills/protomantis/SKILL.md` for the repository's architecture: where each concern lives.
 
-The `mattpocock-skills:` skills named in this file come from the `mattpocock-skills` Claude Code plugin (`claude plugins install mattpocock-skills`). When it is not installed, say so to the owner, and follow "Grilling sessions" below without it.
+The `way-of-working:` and `mattpocock-skills:` skills named in this file come from Claude Code plugins; "Development" in `README.md` says how to install them. When one is not installed, say so to the owner. Without `way-of-working`, point the owner to those steps instead of improvising the skill. Without `mattpocock-skills`, follow "Grilling sessions" below.
 
 ## Branch names
 
@@ -56,7 +56,7 @@ How to write the PR description, which docs to check and how to handle review: s
 - Commit per block of identifiable code: one commit for each coherent unit, such as a module with its tests, a wiring change, a dependency bump or a docs update. Each commit passes `make pre-commit` and says what its block does.
 - Write commit messages as [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): `<type>[(scope)][!]: <description>`, with the types `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`. Mark a breaking change with `!` and a `BREAKING CHANGE:` footer saying what to do, also before `1.0.0`. A commit marked `!` needs a CHANGELOG entry, under Changed or Removed, that starts with **Breaking:** and says what breaks and what users must do.
 - Once a feature or fix is implemented and its checks pass, push the branch and open the pull request straight away, without asking first. Link the issue with `Closes #<issue>`.
-- Right after opening a pull request, review it by following `.claude/skills/auto-review/SKILL.md`.
+- Right after opening a pull request, review it with the `way-of-working:auto-review` skill.
 - A pull request with a merge conflict gets it resolved without asking: merge its base into the branch and push.
 - Bring a branch up to date by merging (`git merge origin/main`, or the base branch of a stacked PR), never by rebasing. Merges keep review comments attached to their commits and show what changed. Don't force-push a branch that has a pull request.
 
