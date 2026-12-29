@@ -18,7 +18,7 @@ links at the end of the file.
 
 ### Changed
 <!-- changes in existing functionality -->
-- Scrolling on the canvas zooms twice as fast.
+- Pinching on a trackpad zooms the canvas about ten times as fast on Windows and Linux, so that it follows the fingers.
 - The `:main` image on Docker Hub is rebuilt after every merge, no longer once a night.
 
 ### Deprecated
