@@ -15,7 +15,8 @@ links at the end of the file.
 - The Docker image is on Docker Hub too, as `christophevd/protomantis`. `:main` there has the latest changes, rebuilt every night.
 
 ### Changed
-<!-- changes in existing functionality -->
+- New solid icons that each stand for one thing. The view buttons show the side of a cube you will look at, the projection button shows which projection is on, and a bin removes a node.
+- The isometric view looks from the corner where X, Y and Z are all positive, so it shows the sides that the X, Y and Z buttons turn to.
 
 ### Deprecated
 <!-- soon-to-be removed features -->

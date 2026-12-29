@@ -4,13 +4,12 @@ from collections.abc import Callable
 from typing import Any
 
 import trame.widgets.vuetify3 as v3
-from trame.widgets import html
 
 
 class ActionButton(v3.VBtn):
     """A ghost icon button. ``label`` and ``is_pressed`` are client-side expressions.
 
-    ``icon`` is a Material Design icon, a tuple that binds one, or the name of one of the app's own.
+    ``icon`` is a Material Design icon, one from ``get_own_icon``, or a tuple that binds either.
     """
 
     def __init__(
@@ -30,10 +29,5 @@ class ActionButton(v3.VBtn):
             icon=True, variant='text', click=click, classes=classes, raw_attrs=raw_attrs, **kwargs
         )
         with self:
-            if isinstance(icon, tuple):
-                v3.VIcon(icon=icon)
-            elif icon.startswith('mdi-'):
-                v3.VIcon(icon)
-            else:
-                html.Span(classes=f'view-icon {icon}', raw_attrs=['aria-hidden="true"'])
+            v3.VIcon(icon=icon)
             v3.VTooltip(text=(label,), activator='parent', location=location)

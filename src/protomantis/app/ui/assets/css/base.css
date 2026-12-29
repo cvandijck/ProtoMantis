@@ -104,6 +104,15 @@ body {
     color: var(--color-accent);
 }
 
+/* Icons that Material Design Icons lacks: masks filled with the text color (ui/style.py) */
+.v-icon.own-icon {
+    width: 1em;
+    height: 1em;
+    background: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+}
+
 /* A bare value typed in place: underlined, without a field around it */
 .bare-input {
     min-width: 0;
@@ -217,11 +226,6 @@ body {
 
 .accent-menu__logo {
     margin-inline: 0 var(--space-lg);
-}
-
-.view-icon {
-    -webkit-mask: center / contain no-repeat;
-    mask: center / contain no-repeat;
 }
 
 .title-bar .v-toolbar-title {

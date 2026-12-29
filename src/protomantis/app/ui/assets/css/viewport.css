@@ -39,10 +39,3 @@
     flex: none;
     width: var(--size-viewport-btn);
 }
-
-/* Icons that Material Design Icons lacks: masks filled with the button's color (ui/style.py) */
-.view-icon {
-    width: var(--size-viewport-icon);
-    height: var(--size-viewport-icon);
-    background-color: currentColor;
-}

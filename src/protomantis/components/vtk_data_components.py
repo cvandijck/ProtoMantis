@@ -35,7 +35,7 @@ from protomantis.vtk.arrays import (
 )
 
 CATEGORY = 'VTK data'
-ICON = 'mdi-database-outline'
+ICON = 'mdi-database'
 
 _DATASET_CLASSES = (
     vtkPolyData, vtkImageData, vtkUnstructuredGrid, vtkStructuredGrid, vtkRectilinearGrid,
