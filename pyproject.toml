@@ -54,7 +54,7 @@ Issues = 'https://github.com/cvandijck/protomantis/issues'
 Changelog = 'https://github.com/cvandijck/protomantis/blob/main/CHANGELOG.md'
 
 [tool.setuptools.package-data]
-'protomantis.data' = ['*.*', 'examples/*.json']
+'protomantis.data' = ['examples/*.json']
 'protomantis.app.ui' = ['assets/**/*']
 
 [tool.setuptools_scm]
