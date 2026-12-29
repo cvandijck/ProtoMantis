@@ -53,6 +53,52 @@ function setupProtoMantis(config) {
         return Math.min(Math.max(number, port.minimum ?? -Infinity), port.maximum ?? Infinity);
     }
 
+    // Press on a number and move sideways to change it; a click without moving selects it, to type.
+    // Each step is a change event, so that the number takes the way of a typed one.
+    function startNumberDrag(event, port) {
+        const field = event.currentTarget;
+        // In a field that someone types in, the pointer selects text
+        if (event.button || field === document.activeElement) {
+            return;
+        }
+        // Finish what was typed elsewhere, and keep the browser from starting to type here
+        document.activeElement?.blur();
+        field.addEventListener('mousedown', (press) => press.preventDefault(), { once: true });
+
+        const start = Number(field.value);
+        const size = start ? 10 ** (Math.floor(Math.log10(Math.abs(start))) - 1) : 0.1;
+        const step = port.step || size;
+        let numSteps = 0;
+        let isDragged = false;
+        const move = (moveEvent) => {
+            const distance = moveEvent.clientX - event.clientX;
+            if (!isDragged && Math.abs(distance) < 4) {
+                return;
+            }
+            isDragged = true;
+            const newNumSteps = Math.round(distance / 4);
+            if (newNumSteps !== numSteps) {
+                numSteps = newNumSteps;
+                // Without the noise of binary fractions, such as 0.30000000000000004
+                field.value = Number((start + numSteps * step).toPrecision(12));
+                field.dispatchEvent(new Event('change'));
+            }
+        };
+        const stop = (stopEvent) => {
+            field.removeEventListener('pointermove', move);
+            field.removeEventListener('pointerup', stop);
+            field.removeEventListener('pointercancel', stop);
+            if (!isDragged && stopEvent.type === 'pointerup') {
+                field.focus();
+                field.select();
+            }
+        };
+        field.setPointerCapture(event.pointerId);
+        field.addEventListener('pointermove', move);
+        field.addEventListener('pointerup', stop);
+        field.addEventListener('pointercancel', stop);
+    }
+
     // ── The library ──────────────────────────────────────────────────────────────────────────
 
     // The entries that hold every word of the query, best first: names that start with it, then
@@ -370,6 +416,7 @@ function setupProtoMantis(config) {
         saveScreenshot,
         searchLibrary,
         setInput,
+        startNumberDrag,
         startResize,
         strengthenPinchZoom,
         writeAccent: (name) => writeChoice(accentStorageKey, name),

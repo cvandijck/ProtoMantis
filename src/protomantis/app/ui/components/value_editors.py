@@ -12,6 +12,7 @@ from protomantis.app.state import GraphState
 
 # The browser's own double-click selects one word: of -1.5 only the digits, of "1, 2, 3" one number
 _SELECT_ON_DOUBLE_CLICK = '@dblclick="$event.target.select()"'
+_CHANGE_BY_DRAGGING = '@pointerdown="utils.protomantis.startNumberDrag($event, port)"'
 
 
 def build_value_expression(state: TypedState[GraphState]) -> str:
@@ -61,8 +62,8 @@ class NumberInput(html.Input):
             step='any',
             value=(build_value_expression(state),),
             change=build_set_expression('utils.protomantis.parseNumber($event.target.value, port)'),
-            classes='bare-input input-row__number',
-            raw_attrs=[':aria-label="port.label"', _SELECT_ON_DOUBLE_CLICK],
+            classes='bare-input bare-input--number input-row__number',
+            raw_attrs=[':aria-label="port.label"', _SELECT_ON_DOUBLE_CLICK, _CHANGE_BY_DRAGGING],
         )
 
 
@@ -81,10 +82,11 @@ class VectorInput(html.Div):
                     f'{value}.map((old, i) => i !== index ? old'
                     " : $event.target.value === '' ? '' : Number($event.target.value))"
                 ),
-                classes='bare-input',
+                classes='bare-input bare-input--number',
                 raw_attrs=[
                     ':aria-label="port.label + \' \' + axis"',
                     _SELECT_ON_DOUBLE_CLICK,
+                    _CHANGE_BY_DRAGGING,
                 ],
             )
 

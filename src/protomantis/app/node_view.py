@@ -1,5 +1,6 @@
 """What the browser shows of a node: its ports, their values and how the last run went."""
 
+import re
 from collections.abc import Mapping
 from typing import Any
 
@@ -13,6 +14,8 @@ from protomantis.graph.ports import PortKind, convert_value, describe_value
 
 # The most rows of an array, or items of a list, that a panel node shows.
 _MAX_PANEL_ROWS = 12
+# How VTK names its angles in degrees, such as FeatureAngle, RotateX and StartTheta
+_ANGLE_NAME = re.compile(r'Angle$|^Rotate[XYZ]$|^(Start|End)?(Theta|Phi)$')
 
 
 class InputView(BaseModel):
@@ -118,7 +121,8 @@ def _build_input_view(node: Node, port: InputPort, sources: list[str]) -> InputV
         # A coordinate is empty until someone fills in all three
         value = [number if number == '' else float(number) for number in value]
     minimum, maximum, step = port.type.minimum, port.type.maximum, port.type.step
-    if step is None and port.type.kind is PortKind.INTEGER:
+    is_angle = port.type.kind is PortKind.NUMBER and _ANGLE_NAME.search(port.name) is not None
+    if step is None and (port.type.kind is PortKind.INTEGER or is_angle):
         step = 1
     elif step is None and minimum is not None and maximum is not None:
         step = (maximum - minimum) / 1000
