@@ -1,0 +1,14 @@
+{
+  "extraKnownMarketplaces": {
+    "cvandijck": {
+      "source": {
+        "source": "github",
+        "repo": "cvandijck/agent-skills"
+      },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "way-of-working@cvandijck": true
+  }
+}
