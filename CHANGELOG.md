@@ -13,9 +13,11 @@ links at the end of the file.
 ## [Unreleased]
 ### Added
 <!-- new features -->
+- Buttons on the canvas to zoom in, zoom out and fit the whole graph.
 
 ### Changed
 <!-- changes in existing functionality -->
+- Scrolling on the canvas zooms twice as fast.
 
 ### Deprecated
 <!-- soon-to-be removed features -->

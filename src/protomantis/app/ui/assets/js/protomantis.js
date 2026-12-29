@@ -3,6 +3,7 @@
 // `utils.protomantis`.
 function setupProtoMantis(config) {
     const { keys, triggers, canvasRef, themeStorageKey, accentStorageKey, accents, maxResults } = config;
+    const scrollZoomFactor = 2;
     const trame = window.trame;
     const getCanvas = () => trame.refs[canvasRef];
     const getPane = () => document.querySelector('.graph-canvas');
@@ -189,7 +190,7 @@ function setupProtoMantis(config) {
         if (file) {
             const content = await file.text();
             await trame.trigger(triggers.openDocument, [content]);
-            fitCanvas();
+            fitNewGraph();
         }
         // So that the same file can be opened again
         input.value = '';
@@ -218,8 +219,19 @@ function setupProtoMantis(config) {
     }
 
     function fitCanvas() {
+        getCanvas().fitView({ padding: 0.15, maxZoom: 1 });
+    }
+
+    function fitNewGraph() {
         // After the canvas has measured the new nodes
-        setTimeout(() => getCanvas().fitView({ padding: 0.15, maxZoom: 1 }), 200);
+        setTimeout(fitCanvas, 200);
+    }
+
+    // Vue Flow has no setting for this. A pinch, which comes with ctrlKey, keeps its own strength.
+    function strengthenScrollZoom() {
+        const zoom = getCanvas().d3Zoom;
+        const getDelta = zoom.wheelDelta();
+        zoom.wheelDelta((event) => getDelta(event) * (event.ctrlKey ? 1 : scrollZoomFactor));
     }
 
     // ── The handle between the graph and the 3D view ─────────────────────────────────────────
@@ -283,6 +295,7 @@ function setupProtoMantis(config) {
         applyAccent,
         closeSearch,
         fitCanvas,
+        fitNewGraph,
         getLogo: (name) => accents[name].logo,
         groupLibrary,
         onDragStop,
@@ -296,7 +309,10 @@ function setupProtoMantis(config) {
         searchLibrary,
         setInput,
         startResize,
+        strengthenScrollZoom,
         writeAccent: (name) => writeChoice(accentStorageKey, name),
         writeTheme: (name) => writeChoice(themeStorageKey, name),
+        zoomIn: () => getCanvas().zoomIn(),
+        zoomOut: () => getCanvas().zoomOut(),
     };
 }

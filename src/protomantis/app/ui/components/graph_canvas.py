@@ -58,10 +58,11 @@ class GraphCanvas(html.Div):
                 raw_attrs=[
                     ':delete-key-code="null"',
                     ':zoom-on-double-click="false"',
-                    ':min-zoom="0.2"',
+                    ':min-zoom="0.05"',
                     ':max-zoom="2"',
                     ':connection-radius="24"',
                     'connection-mode="strict"',
+                    '@vue:mounted="utils.protomantis.strengthenScrollZoom()"',
                 ],
             )
             # In place of the editor's own handlers, which change its copy of the graph
@@ -80,6 +81,7 @@ class GraphCanvas(html.Div):
             ):
                 html.Div('Double-click to add a component,')
                 html.Div('or pick one from the Components tab.')
+            self._build_toolbar()
             self._build_search(library_state)
 
     def sync(self, nodes: list[Node], wires: list[Wire], selected_ids: list[str]) -> None:
@@ -261,6 +263,23 @@ class GraphCanvas(html.Div):
                 v_text=(f"{num_changed} + ' changed'",),
                 classes='graph-node__changed',
             )
+
+    def _build_toolbar(self) -> None:
+        with html.Div(
+            classes='canvas-toolbar',
+            raw_attrs=['role="toolbar"', 'aria-label="Canvas tools"'],
+        ):
+            for icon, label, function in (
+                ('mdi-magnify-minus', 'Zoom out', 'zoomOut'),
+                ('mdi-magnify-plus', 'Zoom in', 'zoomIn'),
+                ('mdi-fit-to-screen', 'Fit graph', 'fitCanvas'),
+            ):
+                ActionButton(
+                    icon=icon,
+                    label=f"'{label}'",
+                    click=f'utils.protomantis.{function}()',
+                    location='top',
+                )
 
     def _build_search(self, library_state: TypedState[LibraryState]) -> None:
         search, query = self._state.name.search, self._state.name.search_query
