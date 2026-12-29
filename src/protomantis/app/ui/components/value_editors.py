@@ -10,6 +10,9 @@ from trame_server.utils.typed_state import TypedState
 
 from protomantis.app.state import GraphState
 
+# The browser's own double-click selects one word: of -1.5 only the digits, of "1, 2, 3" one number
+_SELECT_ON_DOUBLE_CLICK = '@dblclick="$event.target.select()"'
+
 
 def build_value_expression(state: TypedState[GraphState]) -> str:
     """Client expression: the value of ``port``, or the draft that is on its way to the server."""
@@ -61,7 +64,7 @@ class NumberInput(html.Input):
                 "$event.target.value === '' ? null : Number($event.target.value)"
             ),
             classes='bare-input input-row__number',
-            raw_attrs=[':aria-label="port.label"'],
+            raw_attrs=[':aria-label="port.label"', _SELECT_ON_DOUBLE_CLICK],
         )
 
 
@@ -81,7 +84,10 @@ class VectorInput(html.Div):
                     " : $event.target.value === '' ? '' : Number($event.target.value))"
                 ),
                 classes='bare-input',
-                raw_attrs=[':aria-label="port.label + \' \' + axis"'],
+                raw_attrs=[
+                    ':aria-label="port.label + \' \' + axis"',
+                    _SELECT_ON_DOUBLE_CLICK,
+                ],
             )
 
 
@@ -92,7 +98,11 @@ class TextInput(html.Input):
             change=build_set_expression('$event.target.value'),
             placeholder=("port.type_label === 'Array' ? 'Such as 1, 2, 3' : ''",),
             classes='bare-input input-row__text',
-            raw_attrs=[':aria-label="port.label"', 'spellcheck="false"'],
+            raw_attrs=[
+                ':aria-label="port.label"',
+                'spellcheck="false"',
+                _SELECT_ON_DOUBLE_CLICK,
+            ],
         )
 
 
