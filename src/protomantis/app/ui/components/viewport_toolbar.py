@@ -25,9 +25,9 @@ class ViewportToolbar(html.Div):
             v3.VDivider(classes='hairline')
             for name, label in (
                 ('iso', 'Isometric view'),
-                ('x', 'View from X'),
-                ('y', 'View from Y'),
-                ('z', 'View from Z'),
+                ('x', 'View from +X'),
+                ('y', 'View from +Y'),
+                ('z', 'View from +Z'),
             ):
                 ActionButton(
                     icon=get_own_icon(f'view-{name}'),
