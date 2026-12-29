@@ -21,6 +21,12 @@ def integer_slider(value: int = 5, minimum: int = 0, maximum: int = 50, step: in
     return min(max(value, minimum), maximum)
 
 
+@component(category=CATEGORY, icon='mdi-angle-acute', widget='dial')
+def angle(value: float = 0.0) -> float:
+    """An angle in degrees, to turn or type."""
+    return value
+
+
 @component(category=CATEGORY, icon='mdi-toggle-switch', widget='toggle')
 def toggle(value: bool = True) -> bool:
     """On or off."""

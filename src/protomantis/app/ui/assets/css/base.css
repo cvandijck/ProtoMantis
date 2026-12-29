@@ -149,6 +149,99 @@ body {
 }
 
 /* -------------------------------------------------------------------------- */
+/* The dial of an angle; a small one has its large face over it while pressed  */
+/* -------------------------------------------------------------------------- */
+
+.angle-dial {
+    position: relative;
+    flex: none;
+    width: var(--size-dial);
+    height: var(--size-dial);
+    cursor: grab;
+    touch-action: none;
+}
+
+.angle-dial--large {
+    width: var(--size-dial-large);
+    height: var(--size-dial-large);
+}
+
+.angle-dial--open {
+    cursor: grabbing;
+}
+
+.angle-dial svg {
+    display: block;
+    fill: none;
+    stroke-linecap: round;
+}
+
+.angle-dial:not(.angle-dial--large) .angle-dial__face {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 10;
+    visibility: hidden;
+    width: var(--size-dial-large);
+    border-radius: 50%;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-menu);
+    transform: translate(-50%, -50%);
+}
+
+.angle-dial--open:not(.angle-dial--large) .angle-dial__face {
+    visibility: visible;
+}
+
+.angle-dial__value {
+    position: absolute;
+    inset: auto 0 20%;
+    text-align: center;
+}
+
+.angle-dial__rim {
+    stroke: var(--color-wire);
+    stroke-width: 1.5;
+}
+
+.angle-dial__sector {
+    fill: var(--color-outline);
+}
+
+.angle-dial__notch {
+    stroke: var(--color-outline);
+}
+
+.angle-dial__notch--quarter {
+    stroke: var(--color-text-muted);
+}
+
+.angle-dial__hand {
+    stroke: var(--color-text);
+    stroke-width: 2;
+}
+
+.angle-dial__small .angle-dial__rim {
+    stroke-width: 7;
+}
+
+.angle-dial__small .angle-dial__hand {
+    stroke-width: 9;
+}
+
+.angle-dial__grip {
+    fill: var(--color-text);
+}
+
+.angle-dial--open .angle-dial__face .angle-dial__hand {
+    stroke: var(--color-accent);
+}
+
+.angle-dial--open .angle-dial__grip {
+    fill: var(--color-accent);
+}
+
+/* -------------------------------------------------------------------------- */
 /* Popup menus: flat, with a hairline border and a soft shadow                 */
 /* -------------------------------------------------------------------------- */
 

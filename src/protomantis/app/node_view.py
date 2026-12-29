@@ -21,8 +21,8 @@ _ANGLE_NAME = re.compile(r'Angle$|^Rotate[XYZ]$|^(Start|End)?(Theta|Phi)$')
 class InputView(BaseModel):
     """An input on a node and in the Node tab.
 
-    ``editor`` names the control that edits the value: ``slider``, ``number``, ``switch``,
-    ``select``, ``vector`` or ``text``; it is empty for an input that needs a wire.
+    ``editor`` names the control that edits the value: ``slider``, ``dial``, ``number``,
+    ``switch``, ``select``, ``vector`` or ``text``; it is empty for an input that needs a wire.
     """
 
     name: str
@@ -121,7 +121,12 @@ def _build_input_view(node: Node, port: InputPort, sources: list[str]) -> InputV
         # A coordinate is empty until someone fills in all three
         value = [number if number == '' else float(number) for number in value]
     minimum, maximum, step = port.type.minimum, port.type.maximum, port.type.step
-    is_angle = port.type.kind is PortKind.NUMBER and _ANGLE_NAME.search(port.name) is not None
+    is_angle = port.type.kind is PortKind.NUMBER and (
+        (node.component.widget == 'dial' and port.name == 'value')
+        or _ANGLE_NAME.search(port.name) is not None
+    )
+    if is_angle:
+        editor = 'dial'
     if step is None and (port.type.kind is PortKind.INTEGER or is_angle):
         step = 1
     elif step is None and minimum is not None and maximum is not None:

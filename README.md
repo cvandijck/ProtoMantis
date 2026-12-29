@@ -49,6 +49,7 @@ To run it in Docker, with a graph of its own for every browser: [docs/docker.md]
 | Connect | Drag from an output to an input; a new wire replaces the one before |
 | Move or remove a wire | Drag it off its input to another one, or to an empty part of the canvas to remove it; the other end moves by the bit of wire next to the output |
 | Change a value | Type it on the node, drag its slider or drag sideways on the number, or select the node and use the Node tab |
+| Set an angle | Press the dial next to the number and turn it, or wire in an Angle node |
 | Set the range and step of a slider | Press the arrow on its node |
 | See a node's other inputs | Press the row at the bottom of the node; the pin in the Node tab keeps one on the node |
 | Hide or show a result in the 3D view | Press the eye on its node |

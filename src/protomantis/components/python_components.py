@@ -158,8 +158,8 @@ def build_function_component(
                 type=build_port_type(annotation, default),
                 default=default,
                 is_required=is_required,
-                # A slider's or toggle's node has its control in place of its inputs
-                is_shown=info.widget not in ('slider', 'toggle'),
+                # Such a node has its control in place of its inputs
+                is_shown=info.widget not in ('slider', 'dial', 'toggle'),
             )
         )
 

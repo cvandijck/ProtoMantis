@@ -42,6 +42,48 @@ class ValueSlider(v3.VSlider):
         )
 
 
+class AngleDial(html.Div):
+    """A dial for degrees, counterclockwise from the right. A small one opens when pressed."""
+
+    def __init__(self, state: TypedState[GraphState], is_large: bool = False) -> None:
+        super().__init__(
+            title='Turn by 15°, or move farther out to turn by 1°',
+            raw_attrs=[
+                f'@pointerdown="utils.protomantis.startDialDrag($event, node.id, port,'
+                f' {build_value_expression(state)})"'
+            ],
+            # The number next to it does the same for a keyboard and a screen reader
+            aria_hidden='true',
+            classes='angle-dial angle-dial--large' if is_large else 'angle-dial',
+        )
+        turn = f'Number({build_value_expression(state)})'
+        face = (
+            '<circle class="angle-dial__rim" r="48" />'
+            f'<path class="angle-dial__sector" :d="utils.protomantis.buildSector({turn}, 48)" />'
+        )
+        hand = f':transform="`rotate(${{-{turn}}})`"'
+        notches = (
+            '<path v-for="notch in 24" :key="notch" d="M46 0H40"'
+            " :class=\"['angle-dial__notch', { 'angle-dial__notch--quarter': notch % 6 === 0 }]\""
+            ' :transform="`rotate(${15 * notch})`" />'
+        )
+        with self:
+            if not is_large:
+                html.Div(
+                    f'<svg viewBox="-50 -50 100 100">{face}'
+                    f'<path class="angle-dial__hand" d="M0 0H48" {hand} /></svg>',
+                    classes='angle-dial__small',
+                )
+            with html.Div(classes='angle-dial__face'):
+                html.Div(
+                    f'<svg viewBox="-54 -54 108 108">{face}{notches}'
+                    f'<g {hand}><path class="angle-dial__hand" d="M0 0H48" />'
+                    '<circle class="angle-dial__grip" cx="48" r="5" /></g></svg>',
+                )
+                if not is_large:
+                    html.Span(v_text=(f"{turn} + '°'",), classes='angle-dial__value mono')
+
+
 class ValueSwitch(v3.VSwitch):
     def __init__(self, state: TypedState[GraphState], **kwargs) -> None:
         super().__init__(

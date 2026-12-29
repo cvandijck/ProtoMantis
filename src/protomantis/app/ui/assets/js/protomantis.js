@@ -99,6 +99,66 @@ function setupProtoMantis(config) {
         field.addEventListener('pointercancel', stop);
     }
 
+    // Turn a dial: it points at the pointer, by its notches of 15 degrees or, outside the dial, by
+    // the degree. Going round counts on, unless the limits of the input leave one place for it.
+    function startDialDrag(event, nodeId, port, value) {
+        if (event.button) {
+            return;
+        }
+        const dial = event.currentTarget;
+        const minimum = port.minimum ?? -Infinity;
+        const maximum = port.maximum ?? Infinity;
+        let angle = Number(value);
+        event.preventDefault();
+        document.activeElement?.blur();
+        dial.classList.add('angle-dial--open');
+        const box = dial.querySelector('.angle-dial__face').getBoundingClientRect();
+        const move = ({ clientX, clientY }) => {
+            const x = clientX - (box.left + box.width / 2);
+            const y = box.top + box.width / 2 - clientY;
+            const distance = Math.hypot(x, y);
+            // Too close to the middle to tell a direction, as when a small dial is pressed
+            if (distance < 12) {
+                return;
+            }
+            const snap = distance < box.width / 2 ? 15 : 1;
+            const direction = Math.round((Math.atan2(y, x) * 180) / Math.PI / snap) * snap;
+            const nearest = direction + 360 * Math.round((angle - direction) / 360);
+            const turns = [nearest - 360, nearest, nearest + 360];
+            const getOvershoot = (turn) => Math.max(minimum - turn, turn - maximum, 0);
+            turns.sort(
+                (a, b) => getOvershoot(a) - getOvershoot(b) || Math.abs(a - angle) - Math.abs(b - angle),
+            );
+            const newAngle = Math.min(Math.max(turns[0], minimum), maximum);
+            if (newAngle !== angle) {
+                angle = newAngle;
+                setInput(nodeId, port.name, angle);
+            }
+        };
+        const stop = () => {
+            dial.classList.remove('angle-dial--open');
+            dial.removeEventListener('pointermove', move);
+            dial.removeEventListener('pointerup', stop);
+            dial.removeEventListener('pointercancel', stop);
+        };
+        dial.setPointerCapture(event.pointerId);
+        dial.addEventListener('pointermove', move);
+        dial.addEventListener('pointerup', stop);
+        dial.addEventListener('pointercancel', stop);
+        move(event);
+    }
+
+    // The path of the part of a dial from zero to an angle, in SVG's coordinates.
+    function buildSector(angle, radius) {
+        if (Math.abs(angle) >= 360) {
+            return `M${-radius} 0a${radius} ${radius} 0 1 0 ${2 * radius} 0a${radius} ${radius} 0 1 0 ${-2 * radius} 0`;
+        }
+        const x = radius * Math.cos((angle * Math.PI) / 180);
+        const y = -radius * Math.sin((angle * Math.PI) / 180);
+        const isLarge = Math.abs(angle) > 180 ? 1 : 0;
+        return `M0 0H${radius}A${radius} ${radius} 0 ${isLarge} ${angle > 0 ? 0 : 1} ${x} ${y}Z`;
+    }
+
     // ── The library ──────────────────────────────────────────────────────────────────────────
 
     // The entries that hold every word of the query, best first: names that start with it, then
@@ -396,6 +456,7 @@ function setupProtoMantis(config) {
         addNode,
         addSearchedNode,
         applyAccent,
+        buildSector,
         closeSearch,
         fitCanvas,
         fitNewGraph,
@@ -416,6 +477,7 @@ function setupProtoMantis(config) {
         saveScreenshot,
         searchLibrary,
         setInput,
+        startDialDrag,
         startNumberDrag,
         startResize,
         strengthenPinchZoom,
