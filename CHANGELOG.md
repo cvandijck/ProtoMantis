@@ -12,7 +12,7 @@ links at the end of the file.
 
 ## [Unreleased]
 ### Added
-<!-- new features -->
+- The Docker image is on Docker Hub too, as `christophevd/protomantis`.
 
 ### Changed
 <!-- changes in existing functionality -->
