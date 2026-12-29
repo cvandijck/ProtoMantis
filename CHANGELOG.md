@@ -24,7 +24,7 @@ links at the end of the file.
 <!-- now removed features -->
 
 ### Fixed
-<!-- any bug fixes -->
+- On a phone, all buttons of the title bar fit on the screen. The graph, accent and theme buttons fell off it.
 
 ### Security
 <!-- vulnerabilities -->

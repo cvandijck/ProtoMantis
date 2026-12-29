@@ -109,3 +109,10 @@
     --color-kind-choice: #8f6b2c;
     --color-kind-vector: #7f5aa3;
 }
+
+/* All buttons of the title bar fit from 320px */
+@media (max-width: 600px) {
+    :root {
+        --size-title-bar-btn: 38px;
+    }
+}
