@@ -1,13 +1,15 @@
 # Build the Docker image and open the app from it in a browser, without internet access, then push
-# that same image to Docker Hub as :main, for staging. Runs nightly, unless main's head is already
-# published, and by hand from the Actions tab (always builds; publishes only from main).
+# that same image to Docker Hub as :main, for staging. Runs on every push to main, weekly for the
+# system updates that a rebuild brings in, and by hand from the Actions tab.
 # Pull requests only build and test, and only when the image's own files change: a change in src/
-# that breaks the image shows up in the nightly run, before anything is published. Not a required
+# that breaks the image shows up after the merge, before anything is published. Not a required
 # check, since most pull requests don't start it. Versions and :latest are release.yaml's job.
 
 name: Docker
 
 on:
+  push:
+    branches: ["main"]
   pull_request:
     branches: ["main"]
     paths:
@@ -19,7 +21,7 @@ on:
       - "uv.lock"
       - ".github/workflows/docker.yaml"
   schedule:
-    - cron: "47 3 * * *" # 03:47 UTC
+    - cron: "47 3 * * 1" # Mondays 03:47 UTC
   workflow_dispatch:
 
 permissions:
@@ -31,44 +33,13 @@ env:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  # Never cancel a run on main: it may be pushing.
+  # Never cancel a run on main: it may be pushing. Of the merges that wait for it, only the last is
+  # built.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Nightly only: skip the build when main's head is already :main, from an earlier run or from a
-  # release (release.yaml pushes :main too). Building it again would only restart staging.
-  changed:
-    name: changed
-    if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      actions: read # list this workflow's earlier runs
-      contents: read
-    outputs:
-      changed: ${{ steps.compare.outputs.changed }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # the tags
-
-      - name: Main changed since the last published image
-        id: compare
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/docker.yaml/runs?branch=main&status=success&per_page=20" \
-            --jq '[.workflow_runs[] | select(.event != "pull_request")][0].head_sha // ""')
-          tag=$(git tag --points-at "$GITHUB_SHA" --list 'v*')
-          if [[ "$last" == "$GITHUB_SHA" || -n "$tag" ]]; then changed=false; else changed=true; fi
-          echo "changed=$changed" >> "$GITHUB_OUTPUT"
-          echo "Last published: ${last:-none}; release tag on main: ${tag:-none}; main: $GITHUB_SHA; changed: $changed"
-
   image:
     name: image
-    needs: changed
-    # Runs when the check above is skipped (pull request, run by hand) or found a change.
-    if: ${{ !cancelled() && (needs.changed.result == 'skipped' || needs.changed.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
