@@ -9,6 +9,19 @@ links at the end of the file.
 
 ## [Unreleased]
 ### Added
+
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [0.2.0] - 2026-12-30
+### Added
 - How to cite ProtoMantis: in the README, and behind the "Cite this repository" button on GitHub.
 - Drag either end of a wire to another port to move it, or drop it on an empty part of the canvas to remove it. A drag from a wired input now picks up its wire; the end at an output moves by the bit of wire next to the port, as a drag from the output itself still starts a new wire.
 - Buttons on the canvas to zoom in, zoom out and fit the whole graph.
@@ -24,18 +37,12 @@ links at the end of the file.
 - Pinching on a trackpad zooms the canvas about ten times as fast on Windows and Linux, so that it follows the fingers.
 - The `:main` image on Docker Hub is rebuilt after every merge, no longer once a night.
 
-### Deprecated
-
-### Removed
-
 ### Fixed
 - The selected node is on top in the 3D view where it shares a place with other geometry, such as a polygon in the face of its own extrusion.
 - A slider shows the value it gives when its range is wired or no longer holds the value it had.
 - The name of the graph lines up with the app's title in the title bar.
 - The line between the graph and the 3D view can be dragged to share the room between them.
 - Double-clicking a value on a node selects it. It opened the search for components; that now opens only on an empty part of the canvas.
-
-### Security
 
 ## [0.1.0] - 2026-12-29
 ### Added
@@ -60,5 +67,6 @@ links at the end of the file.
 ### Fixed
 - On a phone, all buttons of the title bar fit on the screen. The graph, accent and theme buttons fell off it.
 
-[Unreleased]: https://github.com/cvandijck/protomantis/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/cvandijck/protomantis/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/cvandijck/protomantis/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/cvandijck/protomantis/releases/tag/v0.1.0
