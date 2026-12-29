@@ -12,12 +12,10 @@ links at the end of the file.
 
 ## [Unreleased]
 ### Added
-- A splash screen while the app loads: the mantis of the logo folds its forelegs and strikes, in your own theme and accent. When the connection to the server closes, the page says so and offers to reload.
-- The Docker image is on Docker Hub too, as `christophevd/protomantis`. `:main` there has the latest changes, rebuilt every night.
+<!-- new features -->
 
 ### Changed
-- New solid icons that each stand for one thing. The view buttons show the side of a cube you will look at, the projection button shows which projection is on, and a bin removes a node.
-- The isometric view looks from the corner where X, Y and Z are all positive, so it shows the sides that the X, Y and Z buttons turn to.
+<!-- changes in existing functionality -->
 
 ### Deprecated
 <!-- soon-to-be removed features -->
@@ -26,7 +24,7 @@ links at the end of the file.
 <!-- now removed features -->
 
 ### Fixed
-- On a phone, all buttons of the title bar fit on the screen. The graph, accent and theme buttons fell off it.
+<!-- any bug fixes -->
 
 ### Security
 <!-- vulnerabilities -->
@@ -43,9 +41,16 @@ links at the end of the file.
 - A Docker image that gives every browser session its own graph and needs no internet access.
 - Install from PyPI: `uvx protomantis` runs the app, `pip install protomantis` adds it to an environment.
 - Undo and redo, saving and opening graphs as JSON, and four examples.
+- A splash screen while the app loads: the mantis of the logo folds its forelegs and strikes, in your own theme and accent. When the connection to the server closes, the page says so and offers to reload.
+- The Docker image is on Docker Hub too, as `christophevd/protomantis`. `:main` there has the latest changes, rebuilt every night.
 
 ### Changed
 - **Breaking:** the app now runs in the browser, on trame. The PyQt prototype is gone; start the new app with `protomantis`.
+- New solid icons that each stand for one thing. The view buttons show the side of a cube you will look at, the projection button shows which projection is on, and a bin removes a node.
+- The isometric view looks from the corner where X, Y and Z are all positive, so it shows the sides that the X, Y and Z buttons turn to.
+
+### Fixed
+- On a phone, all buttons of the title bar fit on the screen. The graph, accent and theme buttons fell off it.
 
 [Unreleased]: https://github.com/cvandijck/protomantis/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/cvandijck/protomantis/releases/tag/v0.1.0

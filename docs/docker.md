@@ -6,7 +6,7 @@ docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/cvandijck/protomantis
 
 The same image is on Docker Hub, as `christophevd/protomantis`. Its `:main` tag follows the `main` branch: it is rebuilt every night that `main` changed, and `docker pull` gets the newest one.
 
-Open <http://localhost:8080>. The image needs no internet access. Before the first release, or for your own changes, build it with `make build-docker` and start it with `make run-docker`.
+Open <http://localhost:8080>. The image needs no internet access. For your own changes, build it with `make build-docker` and start it with `make run-docker`.
 
 ## Sessions
 
