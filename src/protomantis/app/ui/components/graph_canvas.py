@@ -62,6 +62,7 @@ class GraphCanvas(html.Div):
                     ':max-zoom="2"',
                     ':connection-radius="24"',
                     'connection-mode="strict"',
+                    '@vue:mounted="utils.protomantis.strengthenScrollZoom()"',
                 ],
             )
             # In place of the editor's own handlers, which change its copy of the graph

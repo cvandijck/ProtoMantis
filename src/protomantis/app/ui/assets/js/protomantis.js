@@ -3,6 +3,7 @@
 // `utils.protomantis`.
 function setupProtoMantis(config) {
     const { keys, triggers, canvasRef, themeStorageKey, accentStorageKey, accents, maxResults } = config;
+    const scrollZoomFactor = 2;
     const trame = window.trame;
     const getCanvas = () => trame.refs[canvasRef];
     const getPane = () => document.querySelector('.graph-canvas');
@@ -226,6 +227,13 @@ function setupProtoMantis(config) {
         setTimeout(fitCanvas, 200);
     }
 
+    // Vue Flow has no setting for this. A pinch, which comes with ctrlKey, keeps its own strength.
+    function strengthenScrollZoom() {
+        const zoom = getCanvas().d3Zoom;
+        const getDelta = zoom.wheelDelta();
+        zoom.wheelDelta((event) => getDelta(event) * (event.ctrlKey ? 1 : scrollZoomFactor));
+    }
+
     // ── The handle between the graph and the 3D view ─────────────────────────────────────────
 
     function startResize(event) {
@@ -301,6 +309,7 @@ function setupProtoMantis(config) {
         searchLibrary,
         setInput,
         startResize,
+        strengthenScrollZoom,
         writeAccent: (name) => writeChoice(accentStorageKey, name),
         writeTheme: (name) => writeChoice(themeStorageKey, name),
         zoomIn: () => getCanvas().zoomIn(),
