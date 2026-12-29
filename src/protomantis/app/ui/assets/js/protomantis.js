@@ -144,6 +144,50 @@ function setupProtoMantis(config) {
         trame.trigger(triggers.moveNodes, [positions]);
     }
 
+    // A drag from a wired input takes the end of its wire along: Vue Flow moves a wire only by
+    // the bit next to the port, so the press goes on to there. Of several wires, the selected one
+    // or else the newest.
+    function pickUpWire(event) {
+        const port = event.target.closest('.vue-flow__handle.target');
+        if (!port || event.button || event.touches?.length > 1) {
+            return;
+        }
+        const wires = getCanvas().getEdges.filter(
+            (edge) => edge.target === port.dataset.nodeid && edge.targetHandle === port.dataset.handleid,
+        );
+        const wire = wires.find((edge) => edge.selected) || wires.at(-1);
+        if (!wire) {
+            return;
+        }
+        const wireEnd = getPane().querySelector(
+            `.vue-flow__edge[data-id="${CSS.escape(wire.id)}"] .vue-flow__edgeupdater-target`,
+        );
+        const { clientX, clientY } = event.touches?.[0] || event;
+        event.stopPropagation();
+        wireEnd.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX, clientY }));
+    }
+
+    let isWireMoved = false;
+
+    function onWireMoveStart() {
+        isWireMoved = false;
+    }
+
+    // Only for a drop on a port that fits; comes before the end
+    function onWireMove({ edge, connection }) {
+        isWireMoved = true;
+        trame.trigger(triggers.moveWire, [edge.id, connection]);
+    }
+
+    // A drop on empty canvas removes the wire; anywhere else it goes back
+    function onWireMoveEnd({ event, edge }) {
+        const { clientX, clientY } = event.changedTouches?.[0] || event;
+        const target = document.elementFromPoint(clientX, clientY);
+        if (!isWireMoved && target?.matches('.vue-flow__pane')) {
+            trame.trigger(triggers.removeItems, [[], [edge.id]]);
+        }
+    }
+
     function removeSelection() {
         const nodeIds = getCanvas().getSelectedNodes.map((node) => node.id);
         const wireIds = getCanvas().getSelectedEdges.map((edge) => edge.id);
@@ -287,8 +331,12 @@ function setupProtoMantis(config) {
         groupLibrary,
         onDragStop,
         onNodesChange,
+        onWireMove,
+        onWireMoveEnd,
+        onWireMoveStart,
         openFile,
         openSearch,
+        pickUpWire,
         readAccent: (fallback) => readChoice(accentStorageKey, Object.keys(accents), fallback),
         readTheme: (fallback) => readChoice(themeStorageKey, ['dark', 'light'], fallback),
         saveFile,

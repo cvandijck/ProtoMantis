@@ -127,6 +127,35 @@ class GraphController:
             self._graph.get_node(wire.source).is_previewed = False
         self._show(is_structure_changed=True)
 
+    def move_wire(self, wire_id: str, connection: dict[str, str]) -> None:
+        """Put the end of a wire on another port, as the canvas describes the new connection."""
+        old_wire = next((wire for wire in self._graph.wires if wire.id == wire_id), None)
+        # Another browser may have removed it during the drag
+        if old_wire is None:
+            return
+        previous = self._build_document()
+        try:
+            new_wire = self._graph.move_wire(
+                wire_id=wire_id,
+                source=connection['source'],
+                source_port=connection['sourceHandle'],
+                target=connection['target'],
+                target_port=connection['targetHandle'],
+            )
+        except GraphError as error:
+            self._report(str(error))
+            return
+        if new_wire == old_wire:
+            return
+        self._history.record(previous)
+        self._evaluator.invalidate(old_wire.target)
+        self._evaluator.invalidate(new_wire.target)
+        if new_wire.source != old_wire.source:
+            self._restore_preview(old_wire.source)
+            if self._scene.has_preview(new_wire.source):
+                self._graph.get_node(new_wire.source).is_previewed = False
+        self._show(is_structure_changed=True)
+
     def move_nodes(self, positions: dict[str, dict[str, float]]) -> None:
         self._record()
         for node_id, position in positions.items():

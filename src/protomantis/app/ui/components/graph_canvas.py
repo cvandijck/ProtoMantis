@@ -45,7 +45,9 @@ class GraphCanvas(html.Div):
             # The nodes and wires are inside the pane too: only the pane itself is empty canvas
             raw_attrs=[
                 "@dblclick=\"$event.target.matches('.vue-flow__pane')"
-                ' && utils.protomantis.openSearch($event)"'
+                ' && utils.protomantis.openSearch($event)"',
+                '@mousedown.capture="utils.protomantis.pickUpWire($event)"',
+                '@touchstart.capture="utils.protomantis.pickUpWire($event)"',
             ],
             **kwargs,
         )
@@ -62,12 +64,16 @@ class GraphCanvas(html.Div):
                     ':max-zoom="2"',
                     ':connection-radius="24"',
                     'connection-mode="strict"',
+                    ':edges-updatable="true"',
                 ],
             )
             # In place of the editor's own handlers, which change its copy of the graph
             self._editor.connect = (actions.connect, '[$event]')  # type: ignore
             self._editor.nodes_change = 'utils.protomantis.onNodesChange($event)'  # type: ignore
             self._editor.edges_change = ''  # type: ignore
+            self._editor.edge_update_start = 'utils.protomantis.onWireMoveStart()'
+            self._editor.edge_update = 'utils.protomantis.onWireMove($event)'
+            self._editor.edge_update_end = 'utils.protomantis.onWireMoveEnd($event)'
             self._editor.node_drag_stop = 'utils.protomantis.onDragStop($event)'  # type: ignore
             self._editor.pane_click = 'utils.protomantis.closeSearch()'
             with self._editor:

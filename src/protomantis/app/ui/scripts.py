@@ -34,6 +34,7 @@ def build_script(server: Server, state: AppState, actions: GraphActions) -> clie
             'removeItems': server.trigger_name(actions.remove_items),
             'duplicateNodes': server.trigger_name(actions.duplicate_nodes),
             'moveNodes': server.trigger_name(actions.move_nodes),
+            'moveWire': server.trigger_name(actions.move_wire),
             'setInput': server.trigger_name(actions.set_input),
             'openDocument': server.trigger_name(actions.open_document),
             'serializeDocument': server.trigger_name(actions.serialize_document),

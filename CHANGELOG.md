@@ -13,6 +13,7 @@ links at the end of the file.
 ## [Unreleased]
 ### Added
 <!-- new features -->
+- Drag either end of a wire to another port to move it, or drop it on an empty part of the canvas to remove it. A drag from a wired input now picks up its wire; the end at an output moves by the bit of wire next to the port, as a drag from the output itself still starts a new wire.
 
 ### Changed
 <!-- changes in existing functionality -->
