@@ -12,6 +12,25 @@ links at the end of the file.
 
 ## [Unreleased]
 ### Added
+<!-- new features -->
+
+### Changed
+<!-- changes in existing functionality -->
+
+### Deprecated
+<!-- soon-to-be removed features -->
+
+### Removed
+<!-- now removed features -->
+
+### Fixed
+<!-- any bug fixes -->
+
+### Security
+<!-- vulnerabilities -->
+
+## [0.1.0] - 2026-12-29
+### Added
 - A web app to design geometry with a graph of components: a canvas, a panel for the selected node and a live 3D view, in a dark and a light theme.
 - Choose the accent color in the title bar: pink, lime, amber, green, blue or purple. The logo and the browser tab's icon take shades of it, and your browser remembers it. `PROTOMANTIS_DEFAULT_ACCENT` sets the color for a first visit.
 - Components straight from NumPy's functions and VTK's sources, filters and functions, with sliders and a panel for values. NumPy arrays go into the VTK settings that take points or a matrix, and `vtkTransform` moves, turns and scales.
@@ -26,16 +45,5 @@ links at the end of the file.
 ### Changed
 - **Breaking:** the app now runs in the browser, on trame. The PyQt prototype is gone; start the new app with `protomantis`.
 
-### Deprecated
-<!-- soon-to-be removed features -->
-
-### Removed
-<!-- now removed features -->
-
-### Fixed
-<!-- any bug fixes -->
-
-### Security
-<!-- vulnerabilities -->
-
-[Unreleased]: https://github.com/cvandijck/protomantis/commits/main
+[Unreleased]: https://github.com/cvandijck/protomantis/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/cvandijck/protomantis/releases/tag/v0.1.0
