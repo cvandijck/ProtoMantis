@@ -1,10 +1,11 @@
 # Release on a v* tag pushed to main: CHANGELOG gate, full checks, then the
-# Docker image on GitHub's registry and the wheel and sdist on a GitHub release. Pushing the tag is the approval: nothing waits for a click.
+# Docker image on GitHub's registry, and the wheel and sdist on PyPI and on a GitHub release.
+# Pushing the tag is the approval: nothing waits for a click.
 # The Tag release workflow (tag_release.yaml) pushes the tag and dispatches this one on it, since a
 # tag pushed with GITHUB_TOKEN starts no workflow. See "Releasing" in docs/releasing.md.
 #
-#   Tag vX.Y.Z        Image :X.Y.Z and :latest, GitHub release
-#   Tag vX.Y.Z-rc.N   Image :X.Y.Z-rc.N, GitHub prerelease
+#   Tag vX.Y.Z        Image :X.Y.Z and :latest, PyPI X.Y.Z, GitHub release
+#   Tag vX.Y.Z-rc.N   Image :X.Y.Z-rc.N, PyPI X.Y.ZrcN, GitHub prerelease
 
 name: Release
 
@@ -166,9 +167,31 @@ jobs:
             docker push "$IMAGE:$tag"
           done
 
+  # After the image, since an upload to PyPI can't be replaced. PyPI accepts it from this
+  # repository, workflow file and environment only (trusted publishing), so there is no token to
+  # store. See "One-time setup on PyPI" in docs/releasing.md.
+  pypi:
+    name: pypi
+    needs: [build, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/protomantis/
+    permissions:
+      id-token: write # prove to PyPI which workflow this is
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+
   github-release:
     name: github-release
-    needs: [changelog, build, image]
+    needs: [changelog, build, pypi]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
