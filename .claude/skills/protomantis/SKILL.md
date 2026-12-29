@@ -37,7 +37,8 @@ All paths are under `src/protomantis/` unless noted.
 | Undo and redo | `app/history.py` |
 | Nodes as the browser gets them; previews as actors | `app/node_view.py`, `app/scene.py` |
 | Page, widgets, styles, browser script | `app/ui/layout.py`, `app/ui/components/`, `app/ui/assets/` |
-| The themes, the accents and the error color; the logo, in shades of the accent | `app/ui/themes.py`, `app/ui/logo.py` |
+| The splash screen, and the screen for a closed connection | `app/ui/splash.py` |
+| The themes, the accents and the error color; the logo and its loading animation, in shades of the accent | `app/ui/themes.py`, `app/ui/logo.py` |
 | Example graphs (generated) | `scripts/build_examples.py`, `data/examples/` |
 | The README's logo (generated from the app's) | `scripts/build_readme_logo.py`, `docs/images/logo-*.svg` |
 | Errors that end the console script with an exit code (`CodedError`) | `exceptions.py` |

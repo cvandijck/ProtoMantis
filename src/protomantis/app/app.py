@@ -9,6 +9,7 @@ from protomantis.app.config import AppConfig
 from protomantis.app.controller import AppController
 from protomantis.app.state import AppState
 from protomantis.app.ui.layout import AppLayout
+from protomantis.app.ui.splash import add_splash_route
 from protomantis.components.library import ComponentLibrary, build_library
 
 # The graph that a new session starts with.
@@ -32,6 +33,7 @@ class App:
         self.layout = AppLayout(
             server=self.server, config=self.config, state=self.state, controller=self.controller
         )
+        add_splash_route(server=self.server, config=self.config)
         if graph_path is None:
             self.controller.graph.open_example(START_EXAMPLE)
         else:

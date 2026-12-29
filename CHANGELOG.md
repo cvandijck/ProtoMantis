@@ -12,6 +12,7 @@ links at the end of the file.
 
 ## [Unreleased]
 ### Added
+- A splash screen while the app loads: the mantis of the logo folds its forelegs and strikes, in your own theme and accent. When the connection to the server closes, the page says so and offers to reload.
 - The Docker image is on Docker Hub too, as `christophevd/protomantis`. `:main` there has the latest changes, rebuilt every night.
 
 ### Changed
