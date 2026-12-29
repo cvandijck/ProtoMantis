@@ -1,0 +1,12 @@
+# GitHub's "Cite this repository" button reads this file. It names no version, so that a release
+# doesn't have to change it.
+cff-version: 1.2.0
+message: If you use ProtoMantis in your work, please cite it as below.
+type: software
+title: ProtoMantis
+abstract: Visual, node-based design of geometry in Python
+authors:
+  - given-names: Christophe
+    family-names: Van Dijck
+repository-code: https://github.com/cvandijck/protomantis
+license: Apache-2.0
