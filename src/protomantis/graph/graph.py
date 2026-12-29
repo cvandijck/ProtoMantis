@@ -133,6 +133,38 @@ class Graph:
         self._nodes[target].shown_inputs.add(target_port)
         return wire
 
+    def move_wire(
+        self, wire_id: str, source: str, source_port: str, target: str, target_port: str
+    ) -> Wire:
+        """Put a wire between other ports, in the same place among the wires of a list.
+
+        Raises:
+            GraphError: If the wire can't go there; it then stays where it was.
+            KeyError: If the graph has no such wire.
+        """
+        wires_before = self._wires
+        old_wire = next((wire for wire in wires_before if wire.id == wire_id), None)
+        if old_wire is None:
+            raise KeyError(wire_id)
+
+        # Without the old wire, which would count for a loop
+        self._wires = [wire for wire in wires_before if wire != old_wire]
+        try:
+            new_wire = self.add_wire(
+                source=source, source_port=source_port, target=target, target_port=target_port
+            )
+        except GraphError:
+            self._wires = wires_before
+            raise
+
+        kept_wires = set(self._wires) - {new_wire}
+        self._wires = [
+            new_wire if wire == old_wire else wire
+            for wire in wires_before
+            if wire == old_wire or wire in kept_wires
+        ]
+        return new_wire
+
     def remove_wire(self, wire_id: str) -> Wire | None:
         """Remove a wire and return it, or return ``None`` if the graph has no such wire."""
         for wire in self._wires:

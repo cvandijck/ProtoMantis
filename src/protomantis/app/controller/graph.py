@@ -122,9 +122,35 @@ class GraphController:
             return
         self._history.record(previous)
         self._evaluator.invalidate(wire.target)
-        # What goes into another node is a step on the way: the result is what to look at
-        if self._scene.has_preview(wire.source):
-            self._graph.get_node(wire.source).is_previewed = False
+        self._hide_preview(wire.source)
+        self._show(is_structure_changed=True)
+
+    def move_wire(self, wire_id: str, connection: dict[str, str]) -> None:
+        """Put the end of a wire on another port, as the canvas describes the new connection."""
+        old_wire = next((wire for wire in self._graph.wires if wire.id == wire_id), None)
+        # Another browser may have removed it during the drag
+        if old_wire is None:
+            return
+        previous = self._build_document()
+        try:
+            new_wire = self._graph.move_wire(
+                wire_id=wire_id,
+                source=connection['source'],
+                source_port=connection['sourceHandle'],
+                target=connection['target'],
+                target_port=connection['targetHandle'],
+            )
+        except GraphError as error:
+            self._report(str(error))
+            return
+        if new_wire == old_wire:
+            return
+        self._history.record(previous)
+        self._evaluator.invalidate(old_wire.target)
+        self._evaluator.invalidate(new_wire.target)
+        if new_wire.source != old_wire.source:
+            self._restore_preview(old_wire.source)
+            self._hide_preview(new_wire.source)
         self._show(is_structure_changed=True)
 
     def move_nodes(self, positions: dict[str, dict[str, float]]) -> None:
@@ -229,6 +255,11 @@ class GraphController:
 
     def _record(self, merge_key: str | None = None) -> None:
         self._history.record(self._build_document(), merge_key=merge_key)
+
+    def _hide_preview(self, node_id: str) -> None:
+        """Hide a node that goes into another: it is a step on the way, not the result."""
+        if self._scene.has_preview(node_id):
+            self._graph.get_node(node_id).is_previewed = False
 
     def _restore_preview(self, node_id: str) -> None:
         """Show a node again once nothing uses it: connecting it had hidden it."""

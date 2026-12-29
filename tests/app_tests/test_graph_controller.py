@@ -52,6 +52,37 @@ def test_changed_value_runs_the_graph_and_undoes(controller: GraphController):
     assert controller.graph.get_node(slider.id).values['value'] == 12
 
 
+def test_moved_wire_undoes_in_one_step(controller: GraphController):
+    before = json.loads(controller.serialize_document())
+    # The resolution's slider goes to the number of sides, which had a slider of its own
+    controller.move_wire(
+        wire_id='n3.result->n6.Resolution',
+        connection={
+            'source': 'n3',
+            'sourceHandle': 'result',
+            'target': 'n2',
+            'targetHandle': 'NumberOfSides',
+        },
+    )
+    assert [wire.source for wire in controller.graph.list_wires_to('n2')] == ['n3']
+    assert not any(w.target_port == 'Resolution' for w in controller.graph.wires)
+    controller.undo()
+    assert json.loads(controller.serialize_document()) == before
+
+
+def test_wire_dropped_where_it_was_is_no_edit(controller: GraphController, state: AppState):
+    controller.move_wire(
+        wire_id='n3.result->n6.Resolution',
+        connection={
+            'source': 'n3',
+            'sourceHandle': 'result',
+            'target': 'n6',
+            'targetHandle': 'Resolution',
+        },
+    )
+    assert not state.graph.data.can_undo
+
+
 def test_removed_node_comes_back_with_its_wires(controller: GraphController):
     before = json.loads(controller.serialize_document())
     controller.remove_items(node_ids=['n5'], wire_ids=[])
