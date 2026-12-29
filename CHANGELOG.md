@@ -19,6 +19,7 @@ links at the end of the file.
 ### Changed
 <!-- changes in existing functionality -->
 - Scrolling on the canvas zooms twice as fast.
+- The `:main` image on Docker Hub is rebuilt after every merge, no longer once a night.
 
 ### Deprecated
 <!-- soon-to-be removed features -->

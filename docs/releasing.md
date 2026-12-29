@@ -64,7 +64,7 @@ What the workflow does, in order; a failing step stops everything after it:
 
 ## The image for staging
 
-`christophevd/protomantis:main` on Docker Hub is the image of `main`, for a staging server to follow. The **Docker** workflow (`.github/workflows/docker.yaml`) builds, tests and pushes it every night that `main` changed. To have it right away, run that workflow by hand on `main`: Actions → **Docker** → Run workflow. GitHub's registry gets releases only.
+`christophevd/protomantis:main` on Docker Hub is the image of `main`, for a staging server to follow. The **Docker** workflow (`.github/workflows/docker.yaml`) builds, tests and pushes it after every merge to `main`. It also does so every Monday, so that staging gets system updates when nothing is merged. GitHub's registry gets releases only.
 
 ## One-time setup on PyPI
 
@@ -85,7 +85,7 @@ The first release creates the project on PyPI and turns the pending publisher in
 
 ## One-time setup on Docker Hub
 
-Without it, the nightly **Docker** run fails, and a release fails in its `image` job, before anything is published.
+Without it, the **Docker** run on `main` fails, and a release fails in its `image` job, before anything is published.
 
 1. On [Docker Hub](https://hub.docker.com/repository/create), create the repository `protomantis` under `christophevd`, with visibility **Public**. A repository that the first push creates may end up private.
 2. Create a [personal access token](https://app.docker.com/settings/personal-access-tokens) with **Read & Write** access.

@@ -40,7 +40,6 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       prerelease: ${{ steps.version.outputs.prerelease }}
-      main-head: ${{ steps.main.outputs.head }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -53,15 +52,12 @@ jobs:
           exit 1
 
       - name: Tag is on main
-        id: main
         run: |
           git fetch --no-tags origin main
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
             echo "::error::$GITHUB_REF_NAME does not point at a commit on main"
             exit 1
           fi
-          if [[ "$(git rev-parse origin/main)" == "$GITHUB_SHA" ]]; then head=true; else head=false; fi
-          echo "head=$head" >> "$GITHUB_OUTPUT"
 
       - name: Version
         id: version
@@ -168,7 +164,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.changelog.outputs.version }}
           PRERELEASE: ${{ needs.changelog.outputs.prerelease }}
-          MAIN_HEAD: ${{ needs.changelog.outputs.main-head }}
         run: |
           echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           echo "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
@@ -180,7 +175,9 @@ jobs:
               docker push "$image:$tag"
             done
           done
-          if [[ "$MAIN_HEAD" == true ]]; then
+          # Looked up only now: a merge during this run has its own, newer :main.
+          git fetch --no-tags origin main
+          if [[ "$(git rev-parse origin/main)" == "$GITHUB_SHA" ]]; then
             docker tag protomantis "$DOCKERHUB_IMAGE:main"
             docker push "$DOCKERHUB_IMAGE:main"
           fi
