@@ -44,6 +44,7 @@ To run it in Docker, with a graph of its own for every browser: [docs/docker.md]
 
 | To | Do |
 |---|---|
+| Find your way on the canvas | Drag it to move and scroll to zoom, or use the buttons in its corner to zoom and to fit the whole graph |
 | Add a component | Double-click the canvas and type, or pick one in the Components tab |
 | Connect | Drag from an output to an input; a new wire replaces the one before |
 | Move or remove a wire | Drag it off its input to another one, or to an empty part of the canvas to remove it; the other end moves by the bit of wire next to the output |
