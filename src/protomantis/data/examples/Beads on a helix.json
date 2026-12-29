@@ -17,7 +17,7 @@
     {
       "id": "n2",
       "component": "numpy.linspace",
-      "x": 230.0,
+      "x": 290.0,
       "y": 100.0,
       "values": {
         "start": "0",
@@ -28,7 +28,7 @@
     {
       "id": "n3",
       "component": "numpy.cos",
-      "x": 460.0,
+      "x": 580.0,
       "y": 0.0,
       "values": {},
       "is_previewed": false
@@ -36,7 +36,7 @@
     {
       "id": "n4",
       "component": "numpy.sin",
-      "x": 460.0,
+      "x": 580.0,
       "y": 90.0,
       "values": {},
       "is_previewed": false
@@ -44,7 +44,7 @@
     {
       "id": "n5",
       "component": "numpy.multiply",
-      "x": 460.0,
+      "x": 580.0,
       "y": 180.0,
       "values": {
         "x2": "0.25"
@@ -54,15 +54,15 @@
     {
       "id": "n6",
       "component": "numpy.column_stack",
-      "x": 690.0,
-      "y": 90.0,
+      "x": 870.0,
+      "y": 120.0,
       "values": {},
       "is_previewed": false
     },
     {
       "id": "n7",
       "component": "numpy.multiply",
-      "x": 690.0,
+      "x": 870.0,
       "y": 0.0,
       "values": {
         "x2": "0.06"
@@ -72,7 +72,7 @@
     {
       "id": "n8",
       "component": "numpy.add",
-      "x": 920.0,
+      "x": 1160.0,
       "y": 0.0,
       "values": {
         "x2": "0.12"
@@ -82,7 +82,7 @@
     {
       "id": "n9",
       "component": "vtk.vtkSphereSource",
-      "x": 1150.0,
+      "x": 1450.0,
       "y": 0.0,
       "values": {
         "ThetaResolution": 20,
@@ -97,7 +97,7 @@
     {
       "id": "n10",
       "component": "vtk.vtkLineSource",
-      "x": 920.0,
+      "x": 1160.0,
       "y": 130.0,
       "values": {},
       "shown_inputs": [
@@ -108,8 +108,8 @@
     {
       "id": "n11",
       "component": "vtk.vtkTubeFilter",
-      "x": 1150.0,
-      "y": 130.0,
+      "x": 1450.0,
+      "y": 140.0,
       "values": {
         "Radius": 0.025,
         "NumberOfSides": 8

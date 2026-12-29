@@ -12,7 +12,7 @@ from protomantis.resources import get_resource_path
 class ExampleBuilder:
     """Places nodes in columns, so that an example reads from left to right."""
 
-    COLUMN_WIDTH = 230
+    COLUMN_WIDTH = 290
 
     def __init__(self) -> None:
         self.graph = Graph()
@@ -43,9 +43,9 @@ def build_twisted_tower() -> Graph:
     sides = example.add('inputs.integer_slider', 0, 0, value=5, minimum=3, maximum=12)
     polygon = example.add('vtk.vtkRegularPolygonSource', 1, 0, GeneratePolyline=False, Radius=1.4)
     polygon.shown_inputs = {'NumberOfSides', 'Radius'}
-    floors = example.add('inputs.integer_slider', 1, 330, value=24, minimum=1, maximum=60)
-    angle = example.add('inputs.number_slider', 1, 110, value=120.0, minimum=-360.0, maximum=360.0)
-    narrowing = example.add('inputs.number_slider', 1, 220, value=-0.8, minimum=-1.4, maximum=1.0)
+    floors = example.add('inputs.integer_slider', 1, 250, value=24, minimum=1, maximum=60)
+    angle = example.add('inputs.number_slider', 1, 150, value=120.0, minimum=-360.0, maximum=360.0)
+    narrowing = example.add('inputs.number_slider', 1, 200, value=-0.8, minimum=-1.4, maximum=1.0)
     tower = example.add('vtk.vtkRotationalExtrusionFilter', 2, 60, previewed=True, Translation=6.0)
     tower.shown_inputs = {'input', 'Angle', 'DeltaRadius', 'Resolution', 'Translation'}
     example.wire(sides, polygon, 'NumberOfSides')
@@ -65,7 +65,7 @@ def build_beads_on_a_helix() -> Graph:
     x = example.add('numpy.cos', 2, 0)
     y = example.add('numpy.sin', 2, 90)
     z = example.add('numpy.multiply', 2, 180, x2='0.25')
-    points = example.add('numpy.column_stack', 3, 90)
+    points = example.add('numpy.column_stack', 3, 120)
     sizes = example.add('numpy.multiply', 3, 0, x2='0.06')
     radii = example.add('numpy.add', 4, 0, x2='0.12')
     beads = example.add(
@@ -74,7 +74,7 @@ def build_beads_on_a_helix() -> Graph:
     beads.shown_inputs = {'Center', 'Radius'}
     line = example.add('vtk.vtkLineSource', 4, 130)
     line.shown_inputs = {'Points'}
-    thread = example.add('vtk.vtkTubeFilter', 5, 130, previewed=True, Radius=0.025, NumberOfSides=8)
+    thread = example.add('vtk.vtkTubeFilter', 5, 140, previewed=True, Radius=0.025, NumberOfSides=8)
     thread.shown_inputs = {'input', 'Radius'}
     example.wire(count, angles, 'num')
     for coordinate in (x, y):
@@ -102,7 +102,7 @@ def build_implicit_surface() -> Graph:
     sample.shown_inputs = {'ImplicitFunction', 'SampleDimensions'}
     contour = example.add('vtk.vtkContourFilter', 3, 0)
     contour.shown_inputs = {'input', 'ContourValues'}
-    plane = example.add('vtk.vtkPlane', 3, 120, Normal=[-1.0, 1.0, 0.0])
+    plane = example.add('vtk.vtkPlane', 3, 140, Normal=[-1.0, 1.0, 0.0])
     plane.shown_inputs = {'Normal', 'Origin'}
     clip = example.add('vtk.vtkClipPolyData', 4, 60, previewed=True)
     clip.shown_inputs = {'input', 'ClipFunction', 'InsideOut'}

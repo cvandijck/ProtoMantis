@@ -17,7 +17,7 @@
     {
       "id": "n2",
       "component": "vtk.vtkRegularPolygonSource",
-      "x": 230.0,
+      "x": 290.0,
       "y": 0.0,
       "values": {
         "GeneratePolyline": false,
@@ -32,8 +32,8 @@
     {
       "id": "n3",
       "component": "inputs.integer_slider",
-      "x": 230.0,
-      "y": 330.0,
+      "x": 290.0,
+      "y": 250.0,
       "values": {
         "value": 24,
         "minimum": 1,
@@ -44,8 +44,8 @@
     {
       "id": "n4",
       "component": "inputs.number_slider",
-      "x": 230.0,
-      "y": 110.0,
+      "x": 290.0,
+      "y": 150.0,
       "values": {
         "value": 120.0,
         "minimum": -360.0,
@@ -56,8 +56,8 @@
     {
       "id": "n5",
       "component": "inputs.number_slider",
-      "x": 230.0,
-      "y": 220.0,
+      "x": 290.0,
+      "y": 200.0,
       "values": {
         "value": -0.8,
         "minimum": -1.4,
@@ -68,7 +68,7 @@
     {
       "id": "n6",
       "component": "vtk.vtkRotationalExtrusionFilter",
-      "x": 460.0,
+      "x": 580.0,
       "y": 60.0,
       "values": {
         "Translation": 6.0
