@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 
 import pytest
-from trame.app import get_server
 
 from protomantis.app.app import App
 from protomantis.app.controller.graph import GraphController
@@ -16,11 +15,6 @@ EXAMPLES = sorted(path.stem for path in get_resource_path(EXAMPLES_FOLDER).glob(
 
 # In one process: each app copies VTK's browser build into the same folder of trame-vtklocal
 pytestmark = pytest.mark.xdist_group('app')
-
-
-@pytest.fixture(scope='module')
-def app() -> App:
-    return App(server=get_server(name='test', client_type='vue3'))
 
 
 @pytest.fixture
