@@ -31,8 +31,8 @@ To run it in Docker, with a graph of its own for every browser: [docs/docker.md]
 |---|---|
 | Add a component | Double-click the canvas and type, or pick one in the Components tab |
 | Connect | Drag from an output to an input; a new wire replaces the one before |
-| Change a value | Drag a slider on its node, or select the node and use the Node tab |
-| Show an input on its node | Press the pin next to it in the Node tab |
+| Change a value | Type it on the node or drag its slider, or select the node and use the Node tab |
+| See a node's other inputs | Press the row at the bottom of the node; the pin in the Node tab keeps one on the node |
 | Hide or show a result in the 3D view | Press the eye on its node |
 | Delete, duplicate, undo, redo | Delete, Ctrl+D, Ctrl+Z, Ctrl+Shift+Z |
 

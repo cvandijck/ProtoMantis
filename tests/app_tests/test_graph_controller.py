@@ -80,3 +80,15 @@ def test_saved_graph_opens_again(controller: GraphController, tmp_path: Path):
     assert len(controller.graph) == 0
     controller.open_document(path.read_text(encoding='utf-8'))
     assert controller.serialize_document() == path.read_text(encoding='utf-8')
+
+
+def test_unfolded_nodes_stay_so_until_another_graph_opens(
+    controller: GraphController, state: AppState
+):
+    state.graph.data.unfolded_ids = ['n2']
+    controller.toggle_preview('n2')
+    controller.undo()
+    assert state.graph.data.unfolded_ids == ['n2']
+    # Its nodes have the same ids
+    controller.open_example('Implicit surface')
+    assert state.graph.data.unfolded_ids == []

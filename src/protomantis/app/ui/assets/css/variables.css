@@ -42,10 +42,16 @@
     --size-pane-min: 280px;
     --width-node-min: 150px;
     --width-node-widget: 190px;
+    --width-node-number: 64px;
+    --width-node-vector: 114px;
+    --width-node-text: 104px;
+    --width-node-choice: 144px;
     --height-node-header: 30px;
-    --height-node-row: 22px;
+    --height-node-row: 25px;
+    --height-node-editor: 19px;
     --size-handle: 9px;
     --size-handle-hit: 20px;
+    --opacity-wire: 0.8;
     --width-wire: 1.5px;
     --width-wire-selected: 2.5px;
     --width-search: 292px;
@@ -84,4 +90,22 @@
     --color-wire: rgba(var(--v-theme-on-surface), 0.38);
     --color-canvas-dot: rgba(var(--v-theme-on-surface), 0.28);
     --color-error: rgb(var(--v-theme-error));
+    --color-node-field: rgba(var(--v-theme-on-surface), 0.07);
+    /* The kinds of values, on ports and wires; any other kind is gray */
+    --color-kind-other: rgba(var(--v-theme-on-surface), 0.5);
+}
+
+/* Softer than every accent, which has to stand out next to them */
+.v-theme--dark {
+    --color-kind-geometry: #5fbfae;
+    --color-kind-number: #9aa7d9;
+    --color-kind-choice: #c9a56b;
+    --color-kind-vector: #b18fd0;
+}
+
+.v-theme--light {
+    --color-kind-geometry: #2b8475;
+    --color-kind-number: #5a69a8;
+    --color-kind-choice: #8f6b2c;
+    --color-kind-vector: #7f5aa3;
 }

@@ -19,7 +19,7 @@ class InputPort:
     default: Any = None
     is_required: bool = False
     description: str = ''
-    # Whether a new node shows the port; the others are edited in the Node tab only.
+    # Whether a new node shows the port; it unfolds to show the others.
     is_shown: bool = True
     # The heading that the port is under in the Node tab, closed at first; empty for a main input.
     group: str = ''

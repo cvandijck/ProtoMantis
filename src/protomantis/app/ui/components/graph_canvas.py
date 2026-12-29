@@ -11,8 +11,12 @@ from protomantis.app.ui.actions import GraphActions
 from protomantis.app.ui.components.action_button import ActionButton
 from protomantis.app.ui.components.library_panel import ComponentRow
 from protomantis.app.ui.components.value_editors import (
+    ChoiceSelect,
+    NumberInput,
+    TextInput,
     ValueSlider,
     ValueSwitch,
+    VectorInput,
     build_value_expression,
 )
 from protomantis.app.ui.scripts import CANVAS_REF
@@ -81,6 +85,7 @@ class GraphCanvas(html.Div):
         """Draw these nodes and wires in place of the ones before."""
         # The nodes' contents first, so that the wires find their ports
         self.server.state.flush()
+        components = {node.id: node.component for node in nodes}
         graph: dict[str, Any] = {
             'nodes': [
                 {
@@ -95,6 +100,8 @@ class GraphCanvas(html.Div):
                 {
                     'id': wire.id,
                     'type': 'default',
+                    'class': 'kind--'
+                    + components[wire.source].get_output(wire.source_port).type.kind.value,
                     'source': wire.source,
                     'sourceHandle': wire.source_port,
                     'target': wire.target,
@@ -112,10 +119,12 @@ class GraphCanvas(html.Div):
             key=('node.id',),
             classes=(
                 "['graph-node', 'graph-node--' + node.status,"
-                " { 'graph-node--selected': flowNode.selected }]",
+                " { 'graph-node--selected': flowNode.selected,"
+                f" 'graph-node--unfolded': {self._build_unfolded_expression()} }}]",
             ),
         ):
-            with html.Div(classes='graph-node__header', title=('node.description',)):
+            self._build_widget_row()
+            with html.Div(v_else=True, classes='graph-node__header', title=('node.description',)):
                 v3.VIcon(icon=('node.icon',))
                 html.Span(v_text=('node.name',), classes='graph-node__name')
                 ActionButton(
@@ -126,9 +135,14 @@ class GraphCanvas(html.Div):
                     is_pressed='node.is_previewed',
                     classes='action-btn graph-node__eye nodrag',
                 )
+                self._build_main_output()
             self._build_ports()
-            self._build_hidden_count()
-            self._build_widget()
+            self._build_fold_toggle()
+            html.Div(
+                v_if=("node.widget === 'panel' && node.text.length",),
+                v_text=("node.text.join('\\n')",),
+                classes='graph-node__text mono nodrag nowheel',
+            )
             html.Div(
                 v_if=("node.status === 'error'",),
                 v_text=('node.message',),
@@ -136,65 +150,116 @@ class GraphCanvas(html.Div):
                 classes='graph-node__message',
             )
 
-    def _build_ports(self) -> None:
-        with html.Div(classes='graph-node__ports'):
-            with html.Div():
-                with html.Div(
-                    v_for='port in node.inputs.filter((item) => item.is_shown)',
-                    key=('port.name',),
-                    title=('port.type_label',),
-                    classes=(
-                        "['graph-node__port', port.sources.length"
-                        " ? 'graph-node__port--wired' : 'graph-node__port--unwired']",
-                    ),
-                ):
-                    flow.Handle(position='left', type='target', id=('port.name',))
-                    html.Span(v_text=('port.label',))
-            with html.Div():
-                with html.Div(
-                    v_for='port in node.outputs',
-                    key=('port.name',),
-                    title=("port.type_label + ': ' + port.summary",),
-                    classes='graph-node__port graph-node__port--output',
-                ):
-                    html.Span(v_text=('port.label',))
-                    flow.Handle(position='right', type='source', id=('port.name',))
-
-    def _build_hidden_count(self) -> None:
-        """How many inputs only the Node tab shows, and how many of those are changed."""
-        hidden = 'node.inputs.filter((item) => !item.is_shown)'
-        num_changed = f'{hidden}.filter((item) => item.is_changed).length'
-        html.Div(
-            v_if=(f'!node.widget && {hidden}.length',),
-            v_text=(
-                f"'+ ' + {hidden}.length + ' more'"
-                f" + ({num_changed} ? ', ' + {num_changed} + ' changed' : '')",
-            ),
-            title='In the Node tab',
-            classes='graph-node__hidden',
-        )
-
-    def _build_widget(self) -> None:
-        value_port = "port in node.inputs.filter((item) => item.name === 'value')"
+    def _build_widget_row(self) -> None:
+        """A slider or toggle in place of the header; the icon is there to drag the node by."""
         value = build_value_expression(self._state)
         with html.Div(
             v_if=("node.widget === 'slider' || node.widget === 'toggle'",),
-            classes='graph-node__widget nodrag',
+            classes='graph-node__header graph-node__header--widget',
         ):
-            with v3.Template(v_for=value_port, key=('port.name',)):
+            v3.VIcon(icon=('node.icon',), title=("node.name + ': ' + node.description",))
+            with v3.Template(
+                v_for="port in node.inputs.filter((item) => item.name === 'value')",
+                key=('port.name',),
+            ):
                 with v3.Template(v_if=("node.widget === 'slider'",)):
-                    ValueSlider(self._state)
+                    ValueSlider(self._state, classes='nodrag')
                     html.Span(
                         v_text=(f'Number({value}).toFixed(port.step >= 1 ? 0 : 2)',),
                         classes='graph-node__value mono',
                     )
                 with v3.Template(v_else=True):
-                    ValueSwitch(self._state)
-        html.Div(
-            v_if=("node.widget === 'panel' && node.text.length",),
-            v_text=("node.text.join('\\n')",),
-            classes='graph-node__widget graph-node__text mono nodrag nowheel',
+                    html.Span(v_text=(f"{value} ? 'On' : 'Off'",), classes='graph-node__name')
+                    ValueSwitch(self._state, classes='nodrag')
+            self._build_main_output()
+
+    def _build_main_output(self) -> None:
+        """The port of the first output, on the edge of the header."""
+        with html.Div(
+            v_for='port in node.outputs.slice(0, 1)',
+            key=('port.name',),
+            title=("port.label + ' · ' + port.type_label + ': ' + port.summary",),
+            classes=("['graph-node__main-output', 'kind--' + port.kind]",),
+        ):
+            flow.Handle(position='right', type='source', id=('port.name',))
+
+    def _build_ports(self) -> None:
+        # The others come after the ones that were there, so that unfolding moves no port
+        main_inputs = 'node.inputs.filter((item) => item.is_shown)'
+        other_inputs = (
+            f'node.inputs.filter((item) => !item.is_shown && {self._build_unfolded_expression()})'
         )
+        shown_inputs = f'[...{main_inputs}, ...{other_inputs}]'
+        with html.Div(
+            v_if=(f'node.outputs.length > 1 || {shown_inputs}.length',),
+            classes='graph-node__ports',
+        ):
+            with html.Div(
+                v_for='port in node.outputs.slice(1)',
+                key=("'output ' + port.name",),
+                title=("port.type_label + ': ' + port.summary",),
+                classes=("['graph-node__port', 'graph-node__port--output', 'kind--' + port.kind]",),
+            ):
+                html.Span(v_text=('port.label',))
+                flow.Handle(position='right', type='source', id=('port.name',))
+            with html.Div(
+                v_for=f'(port, index) in {shown_inputs}',
+                key=("'input ' + port.name",),
+                classes=(
+                    "['graph-node__port', 'kind--' + port.kind,"
+                    " { 'graph-node__port--wired': port.sources.length,"
+                    f" 'graph-node__port--unfolded': index && index === {main_inputs}.length }}]",
+                ),
+            ):
+                flow.Handle(position='left', type='target', id=('port.name',))
+                html.Span(
+                    v_text=('port.label',),
+                    title=("port.type_label + (port.description ? ': ' + port.description : '')",),
+                )
+                self._build_editor()
+
+    def _build_editor(self) -> None:
+        """The value of ``port``, to edit in place; a wired input has none."""
+        with html.Div(
+            v_if=('port.editor && !port.sources.length',), classes='graph-node__editor nodrag'
+        ):
+            with v3.Template(v_if=("port.editor === 'number' || port.editor === 'slider'",)):
+                NumberInput(self._state)
+            with v3.Template(v_else_if=("port.editor === 'switch'",)):
+                ValueSwitch(self._state)
+            with v3.Template(v_else_if=("port.editor === 'vector'",)):
+                VectorInput(self._state)
+            with v3.Template(v_else_if=("port.editor === 'select'",)):
+                ChoiceSelect(self._state)
+            with v3.Template(v_else=True):
+                TextInput(self._state)
+
+    def _build_unfolded_expression(self) -> str:
+        return f'{self._state.name.unfolded_ids}.includes(node.id)'
+
+    def _build_fold_toggle(self) -> None:
+        """Unfolds the inputs that the node leaves out; tells how many, and how many are changed."""
+        unfolded_ids = self._state.name.unfolded_ids
+        is_unfolded = self._build_unfolded_expression()
+        hidden = 'node.inputs.filter((item) => !item.is_shown)'
+        num_changed = f'{hidden}.filter((item) => item.is_changed).length'
+        with html.Button(
+            v_if=(f"!['slider', 'toggle'].includes(node.widget) && {hidden}.length",),
+            type='button',
+            click=(
+                f'{unfolded_ids} = {is_unfolded}'
+                f' ? {unfolded_ids}.filter((id) => id !== node.id) : [...{unfolded_ids}, node.id]'
+            ),
+            raw_attrs=[f':aria-expanded="{is_unfolded}"'],
+            classes='graph-node__fold',
+        ):
+            v3.VIcon(icon=(f"{is_unfolded} ? 'mdi-chevron-up' : 'mdi-chevron-down'",))
+            html.Span(v_text=(f"{is_unfolded} ? 'Less' : {hidden}.length + ' more'",))
+            html.Span(
+                v_if=(f'!{is_unfolded} && {num_changed}',),
+                v_text=(f"{num_changed} + ' changed'",),
+                classes='graph-node__changed',
+            )
 
     def _build_search(self, library_state: TypedState[LibraryState]) -> None:
         search, query = self._state.name.search, self._state.name.search_query

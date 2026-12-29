@@ -55,7 +55,7 @@ All paths are under `src/protomantis/` unless noted.
 ## Styling
 
 - Colors, sizes and spacing are tokens in `app/ui/assets/css/variables.css`; no other file holds a raw color.
-- The accent color means state: selected, active or on. Hairlines separate parts, not shadows or fills.
+- The accent color means state: selected, active or on. The `--color-kind-*` colors mean the kind of value of a port or wire, and are softer than every accent. Hairlines separate parts, not shadows or fills.
 - Every icon button is an `ActionButton`, so it has a tooltip and an accessible name.
 
 ## Checks

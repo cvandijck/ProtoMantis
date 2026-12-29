@@ -23,6 +23,7 @@ class InputView(BaseModel):
 
     name: str
     label: str
+    kind: PortKind
     type_label: str
     description: str
     editor: str
@@ -41,6 +42,7 @@ class InputView(BaseModel):
 class OutputView(BaseModel):
     name: str
     label: str
+    kind: PortKind
     type_label: str
     summary: str
 
@@ -117,6 +119,7 @@ def _build_input_view(node: Node, port: InputPort, sources: list[str]) -> InputV
     return InputView(
         name=port.name,
         label=format_port_name(port.name),
+        kind=port.type.kind,
         type_label=port.type.label,
         description=port.description,
         editor=editor,
@@ -162,6 +165,7 @@ def _build_output_views(component: Component, result: NodeResult) -> list[Output
             OutputView(
                 name=port.name,
                 label=format_port_name(port.name),
+                kind=port.type.kind,
                 type_label=port.type.label,
                 summary=_summarize_output(result.outputs[port.name]) if has_value else '–',
             )
