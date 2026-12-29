@@ -29,6 +29,7 @@ links at the end of the file.
 
 ### Fixed
 <!-- any bug fixes -->
+- The name of the graph lines up with the app's title in the title bar.
 - The line between the graph and the 3D view can be dragged to share the room between them.
 - Double-clicking a value on a node selects it. It opened the search for components; that now opens only on an empty part of the canvas.
 
