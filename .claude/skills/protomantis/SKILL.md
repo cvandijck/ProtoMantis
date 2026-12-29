@@ -38,6 +38,7 @@ All paths are under `src/protomantis/` unless noted.
 | Nodes as the browser gets them; previews as actors | `app/node_view.py`, `app/scene.py` |
 | Page, widgets, styles, browser script | `app/ui/layout.py`, `app/ui/components/`, `app/ui/assets/` |
 | The themes, the accents and the error color; the logo, in shades of the accent | `app/ui/themes.py`, `app/ui/logo.py` |
+| The README's logo (generated from the app's) | `scripts/build_readme_logo.py`, `docs/images/logo-*.svg` |
 | Example graphs (generated) | `scripts/build_examples.py`, `data/examples/` |
 | Errors that end the console script with an exit code (`CodedError`) | `exceptions.py` |
 | Files shipped with the package (`get_resource_path`) | `resources.py`, `data/` |
