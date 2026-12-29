@@ -32,6 +32,8 @@ class GraphState:
     # A NodeView per node, by node id, as plain data
     nodes: dict[str, Any] = field(default_factory=dict)
     selected_ids: list[str] = field(default_factory=list)
+    # The nodes that show all their inputs
+    unfolded_ids: list[str] = field(default_factory=list)
     can_undo: bool = False
     can_redo: bool = False
     # What went wrong with the last edit, for the snackbar

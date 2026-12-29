@@ -218,6 +218,9 @@ class GraphController:
         self._graph = graph
         self._evaluator = GraphEvaluator(graph)
         self._state.data.name = document.name
+        if is_fitted:
+            # Another graph, whose nodes can have the same ids
+            self._state.data.unfolded_ids = []
         selected_ids = [node_id for node_id in self._state.data.selected_ids if node_id in graph]
         self._show(is_structure_changed=True, selected_ids=selected_ids, is_fitted=is_fitted)
         return True

@@ -17,7 +17,7 @@ links at the end of the file.
 - Components straight from NumPy's functions and VTK's sources, filters and functions, with sliders and a panel for values. NumPy arrays go into the VTK settings that take points or a matrix, and `vtkTransform` moves, turns and scales.
 - Open VTK's data objects, such as `vtkPolyData` and `vtkImageData`: change their points, cells and named arrays with NumPy, or build them from arrays. Polygons are a list of arrays, one per run of the same size.
 - `--components` adds your own Python functions and classes, marked with `@component`.
-- Nodes show the main settings of a VTK class first and keep the rarely used ones under a closed heading.
+- Nodes show the values of their inputs, to edit in place. They start with the main settings of a VTK class and unfold to show the rarely used ones. Ports and wires have the color of the kind of value they carry.
 - Lists run a node once per item.
 - A Docker image that gives every browser session its own graph and needs no internet access.
 - Install from PyPI: `uvx protomantis` runs the app, `pip install protomantis` adds it to an environment.
