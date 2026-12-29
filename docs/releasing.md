@@ -45,6 +45,8 @@ A release is a `v*` tag on a commit on `main`. Pushing the tag is the approval: 
    Running **Tag release** tags whatever is at the head of `main`, so run it right after merging the release PR.
 4. Once the **Release** workflow has succeeded, close the version's milestone (Issues → Milestones → Close, or `gh api -X PATCH repos/{owner}/{repo}/milestones/<number> -f state=closed`). The next milestone becomes the current one.
 
+If the `pypi` job fails because PyPI doesn't accept the publisher, fix the setup (see "One-time setup on PyPI" below) and choose **Re-run failed jobs** on the workflow run: it goes on with the same files.
+
 If the **Release** workflow fails before it publishes anything, fix the cause on `main`, delete the tag and run **Tag release** again with the same version. Once anything is published, release a patch version with the fix or the revert instead; don't move or delete a published version tag. A cloud session can't delete a tag; the owner does it on the tags page.
 
 For a release candidate, tag `vX.Y.Z-rc.N` instead. It uses the `## [X.Y.Z]` section as its notes, so step 2 is the same; the final `vX.Y.Z` tag later reuses that section.
@@ -57,7 +59,25 @@ What the workflow does, in order; a failing step stops everything after it:
 | `checks` | Pre-commit and the full test suite, slow tests included. |
 | `build` | The wheel and the sdist, built once from the tag. |
 | `image` | Builds the Docker image, opens the app from it in a browser, and pushes that same image to `ghcr.io/cvandijck/protomantis` as `X.Y.Z`, and as `latest` unless it is an `-rc` tag. |
+| `pypi` | Uploads that wheel and sdist to [PyPI](https://pypi.org/project/protomantis/). An `-rc` tag becomes a prerelease there, which `pip` and `uv` skip unless asked for it. A version on PyPI can't be replaced, also not after deleting it. |
 | `github-release` | A GitHub release named "ProtoMantis X.Y.Z" with the CHANGELOG section as notes and the wheel and sdist attached; a prerelease for `-rc` tags. |
+
+## One-time setup on PyPI
+
+Do this before the first release; without it the `pypi` job fails, after the image is pushed.
+
+1. Create an account on [pypi.org](https://pypi.org/account/register/), confirm its email address and turn on two-factor authentication.
+2. In the account's sidebar, open [Publishing](https://pypi.org/manage/account/publishing/) and add a pending publisher for GitHub with these values:
+
+   | Field | Value |
+   | --- | --- |
+   | PyPI Project Name | `protomantis` |
+   | Owner | `cvandijck` |
+   | Repository name | `ProtoMantis` |
+   | Workflow name | `release.yaml` |
+   | Environment name | `pypi` |
+
+The first release creates the project on PyPI and turns the pending publisher into a normal one. Until then the name is not reserved. Renaming the repository, the workflow file or the environment means changing the publisher too.
 
 ## One-time setup on GitHub
 

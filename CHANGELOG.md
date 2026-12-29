@@ -20,6 +20,7 @@ links at the end of the file.
 - Nodes show the main settings of a VTK class first and keep the rarely used ones under a closed heading.
 - Lists run a node once per item.
 - A Docker image that gives every browser session its own graph and needs no internet access.
+- Install from PyPI: `uvx protomantis` runs the app, `pip install protomantis` adds it to an environment.
 - Undo and redo, saving and opening graphs as JSON, and four examples.
 
 ### Changed

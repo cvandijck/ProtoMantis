@@ -1,5 +1,7 @@
 # ProtoMantis
 
+<!-- PyPI shows this file too: write links and images as full URLs, since relative ones break there. -->
+
 <p>
   <a href="https://github.com/cvandijck/protomantis/actions/workflows/test.yaml"><img alt="CI" src="https://github.com/cvandijck/protomantis/actions/workflows/test.yaml/badge.svg?branch=main"></a>
   <a href="https://github.com/cvandijck/protomantis/actions/workflows/weekly.yaml"><img alt="Weekly" src="https://github.com/cvandijck/protomantis/actions/workflows/weekly.yaml/badge.svg?branch=main"></a>
@@ -9,13 +11,21 @@
 
 Visual, node-based design of geometry in Python. Place components on a canvas, wire them together, change a value and see the geometry follow in the 3D view. The components come from [NumPy](https://numpy.org), from [VTK](https://vtk.org) and from your own Python functions and classes.
 
-![The twisted tower example: the graph on the left, its geometry on the right](docs/images/twisted-tower.png)
+![The twisted tower example: the graph on the left, its geometry on the right](https://raw.githubusercontent.com/cvandijck/protomantis/main/docs/images/twisted-tower.png)
 
 ProtoMantis is a prototype: expect the file format and the component names to change.
 
 ## Getting started
 
-You need [uv](https://docs.astral.sh/uv/). From a clone of this repository:
+You need [uv](https://docs.astral.sh/uv/):
+
+```console
+uvx protomantis        # opens http://localhost:8080
+```
+
+Or install it in an environment of your own, with Python 3.12 or later: `pip install protomantis`.
+
+Before the first release, or for the latest changes, run it from a clone of this repository:
 
 ```console
 uv run protomantis                                         # opens http://localhost:8080
@@ -25,7 +35,7 @@ uv run protomantis --components examples/my_components.py  # adds your own compo
 
 The 3D view runs in the browser, on VTK's WebAssembly build. The first start downloads it from gitlab.kitware.com; without access to that site, unpack the build in a folder and point `VTK_WASM_DIR_OVERRIDE` at it.
 
-To run it in Docker, with a graph of its own for every browser: [docs/docker.md](docs/docker.md).
+To run it in Docker, with a graph of its own for every browser: [docs/docker.md](https://github.com/cvandijck/protomantis/blob/main/docs/docker.md).
 
 | To | Do |
 |---|---|
@@ -54,7 +64,7 @@ def add_margin(size: float, margin: Annotated[float, Limits(0, 10)] = 1.0) -> fl
     return size + 2 * margin
 ```
 
-Parameters become inputs, with an editor that fits the type hint, and the return value becomes the output; a `NamedTuple` gives an output per field. A class gives a component that builds it, one that reads its properties, and one per public method. See [examples/my_components.py](examples/my_components.py).
+Parameters become inputs, with an editor that fits the type hint, and the return value becomes the output; a `NamedTuple` gives an output per field. A class gives a component that builds it, one that reads its properties, and one per public method. See [examples/my_components.py](https://github.com/cvandijck/protomantis/blob/main/examples/my_components.py).
 
 A component file is Python that runs on your computer, and some VTK components read files: open only component files that you trust, and keep the app on `localhost`, its default, as it has no sign-in.
 
@@ -69,12 +79,12 @@ make pre-commit
 make help      # every task
 ```
 
-- How code is written: [CODING_STANDARDS.md](CODING_STANDARDS.md)
-- How issues, branches, commits and pull requests work, for people and agents: [AGENTS.md](AGENTS.md)
+- How code is written: [CODING_STANDARDS.md](https://github.com/cvandijck/protomantis/blob/main/CODING_STANDARDS.md)
+- How issues, branches, commits and pull requests work, for people and agents: [AGENTS.md](https://github.com/cvandijck/protomantis/blob/main/AGENTS.md)
 - The agent workflow uses the `mattpocock-skills` Claude Code plugin: `claude plugins install mattpocock-skills`
-- Versions and releases: [docs/releasing.md](docs/releasing.md)
-- Domain terms and decisions: [GLOSSARY.md](GLOSSARY.md), [docs/adr/](docs/adr/)
+- Versions and releases: [docs/releasing.md](https://github.com/cvandijck/protomantis/blob/main/docs/releasing.md)
+- Domain terms and decisions: [GLOSSARY.md](https://github.com/cvandijck/protomantis/blob/main/GLOSSARY.md), [docs/adr/](https://github.com/cvandijck/protomantis/tree/main/docs/adr)
 
 ## License
 
-MIT; see [LICENSE](LICENSE).
+MIT; see [LICENSE](https://github.com/cvandijck/protomantis/blob/main/LICENSE).
