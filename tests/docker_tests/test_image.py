@@ -10,6 +10,8 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Browser, Page, sync_playwright
 
+from protomantis.app.ui.themes import ACCENTS
+
 IMAGE = os.environ.get('PROTOMANTIS_TEST_IMAGE', '')
 
 pytestmark = pytest.mark.skipif(not IMAGE, reason='PROTOMANTIS_TEST_IMAGE names no image')
@@ -43,6 +45,7 @@ def app_url(tmp_path_factory: pytest.TempPathFactory) -> Generator[str]:
             'run', '--detach', '--name', name, '--network', name,
             '--volume', f'{folder}:/components:ro',
             '--env', 'PROTOMANTIS_COMPONENT_PATHS=["/components"]',
+            '--env', 'PROTOMANTIS_DEFAULT_ACCENT=lime',
             IMAGE,
         )  # fmt: skip
         health = ('inspect', '--format', '{{.State.Health.Status}}', name)
@@ -118,3 +121,14 @@ def test_mounted_components_are_in_the_library(app_url: str, browser: Browser):
     page = open_app(browser=browser, url=app_url)
     page.get_by_placeholder('Search components').fill('Mounted')
     page.locator('.component-row', has_text='Mounted component').wait_for()
+
+
+def test_page_opens_on_the_splash_in_the_accent_of_the_settings(app_url: str, browser: Browser):
+    page = browser.new_page()
+    # Without the client, the splash stays
+    page.route('**/assets/*.js', lambda route: route.abort())
+    page.goto(app_url)
+    color = page.locator('.splash').evaluate(
+        "element => getComputedStyle(element).getPropertyValue('--logo-shade-0')"
+    )
+    assert color.strip() == ACCENTS['lime'].bright

@@ -38,8 +38,7 @@ RUN python -m trame_vtklocal.wasm download \
     && python -m trame.tools.www --client-type vue3 --output /app/www \
     && rm -r www/__trame_vtklocal_*/wasm* www/__trame_vtklocal_wasm \
     && find .venv/lib/python3.12/site-packages/trame_vtklocal/module/serve/wasm* -type f \
-        ! -path '*/wasm32/*/vtk-wasm.tgz' -exec truncate --size 0 {} + \
-    && sed -i 's#<title>.*</title>#<title>ProtoMantis</title>#' www/index.html
+        ! -path '*/wasm32/*/vtk-wasm.tgz' -exec truncate --size 0 {} +
 
 # The build context has no .git, so setuptools-scm takes the version from here
 # (`make build-docker` passes the one from the git tags).

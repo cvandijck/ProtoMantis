@@ -7,5 +7,8 @@ mkdir -p /home/app/run/logs
 rm -f /home/app/run/apache.pid
 : > /home/app/run/sessions.txt
 
+# The page opens on the splash screen, in the colors that the container's settings ask for
+python -m protomantis.app.ui.splash www/index.html /home/app/run/index.html
+
 apache2 -f /app/docker/apache.conf
 exec python -m wslink.launcher /app/docker/launcher.json
