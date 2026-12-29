@@ -65,7 +65,7 @@ class NodePanel(html.Div):
                 click=(self._actions.duplicate_nodes, '[[node.id]]'),
             )
             ActionButton(
-                icon='mdi-close',
+                icon='mdi-delete',
                 label="'Remove (Delete)'",
                 click=(self._actions.remove_items, '[[node.id], []]'),
             )
@@ -129,7 +129,7 @@ class NodePanel(html.Div):
             with v3.Template(v_else_if=("port.editor === 'switch'",)):
                 ValueSwitch(self._state)
             ActionButton(
-                icon=("port.is_shown ? 'mdi-pin' : 'mdi-pin-outline'",),
+                icon='mdi-pin',
                 label="port.is_shown ? 'Take off the node' : 'Show on the node'",
                 click=(self._actions.toggle_shown_input, '[node.id, port.name]'),
                 is_pressed='port.is_shown',

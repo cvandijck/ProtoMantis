@@ -21,19 +21,19 @@ def integer_slider(value: int = 5, minimum: int = 0, maximum: int = 50, step: in
     return min(max(value, minimum), maximum)
 
 
-@component(category=CATEGORY, icon='mdi-toggle-switch-outline', widget='toggle')
+@component(category=CATEGORY, icon='mdi-toggle-switch', widget='toggle')
 def toggle(value: bool = True) -> bool:
     """On or off."""
     return value
 
 
-@component(category=CATEGORY, icon='mdi-axis-arrow')
+@component(category=CATEGORY, icon='mdi-arrow-top-right')
 def vector(x: float = 0.0, y: float = 0.0, z: float = 1.0) -> tuple[float, float, float]:
     """A direction or a point, from its coordinates."""
     return x, y, z
 
 
-@component(category=CATEGORY, icon='mdi-text-box-outline', widget='panel')
+@component(category=CATEGORY, icon='mdi-text-box', widget='panel')
 def panel(value: Any) -> Any:
     """Shows the value of what is wired into it, and passes it on."""
     return value

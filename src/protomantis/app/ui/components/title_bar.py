@@ -61,7 +61,7 @@ class TitleBar(v3.VAppBar):
                 )
                 self._build_file_menu()
                 ActionButton(
-                    icon='mdi-graph-outline',
+                    icon='mdi-graph',
                     label=f"{layout.graph_open} ? 'Hide the graph' : 'Show the graph'",
                     click=f'{layout.graph_open} = !{layout.graph_open}',
                     color=(f"{layout.graph_open} ? 'primary' : ''",),
@@ -96,7 +96,7 @@ class TitleBar(v3.VAppBar):
                     v_bind='props',
                     raw_attrs=['aria-label="Graph files"'],
                 ):
-                    v3.VIcon('mdi-file-outline')
+                    v3.VIcon('mdi-file')
                     v3.VTooltip(text='Graph files', activator='parent', location='bottom')
             with v3.VCard(flat=True, classes='popup-menu'), v3.VList(density='compact'):
                 v3.VListItem('New', click=self._actions.create_document)
@@ -125,7 +125,7 @@ class TitleBar(v3.VAppBar):
                     v_bind='props',
                     raw_attrs=['aria-label="Accent color"'],
                 ):
-                    v3.VIcon('mdi-palette-outline')
+                    v3.VIcon('mdi-palette')
                     v3.VTooltip(text='Accent color', activator='parent', location='bottom')
             with v3.VCard(flat=True, classes='popup-menu'), v3.VList(density='compact'):
                 for name in ACCENTS:

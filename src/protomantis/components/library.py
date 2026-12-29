@@ -139,7 +139,7 @@ def build_library(component_paths: Iterable[Path] = ()) -> ComponentLibrary:
             id=component_id,
             name=component_id.removeprefix('vtk.'),
             category=category,
-            icon='mdi-function' if category == FUNCTION_CATEGORY else 'mdi-cube-outline',
+            icon='mdi-function-variant' if category == FUNCTION_CATEGORY else 'mdi-cube',
         )
         library.add_builder(entry=entry, build_component=build_component)
     return library

@@ -189,7 +189,7 @@ def _build_component(component_id: str, vtk_class: type, category: str) -> Compo
         outputs=outputs,
         run=run,
         description=_get_class_description(vtk_class),
-        icon='mdi-cube-outline' if is_algorithm else 'mdi-function',
+        icon='mdi-cube' if is_algorithm else 'mdi-function-variant',
     )
 
 

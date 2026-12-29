@@ -129,7 +129,7 @@ class GraphCanvas(html.Div):
                 html.Span(v_text=('node.name',), classes='graph-node__name')
                 ActionButton(
                     v_if=('node.has_preview',),
-                    icon=("node.is_previewed ? 'mdi-eye-outline' : 'mdi-eye-off-outline'",),
+                    icon=("node.is_previewed ? 'mdi-eye' : 'mdi-eye-off'",),
                     label="node.is_previewed ? 'Hide in the 3D view' : 'Show in the 3D view'",
                     click=(self._actions.toggle_preview, '[node.id]'),
                     is_pressed='node.is_previewed',
