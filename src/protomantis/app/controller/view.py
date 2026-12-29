@@ -13,7 +13,7 @@ from protomantis.vtk.engine import RenderEngine
 
 # The direction the camera looks in and which way is up, by view.
 VIEW_DIRECTIONS = {
-    'iso': ((-1, 1, -0.8), (0, 0, 1)),
+    'iso': ((-1, -1, -0.8), (0, 0, 1)),
     'x': ((-1, 0, 0), (0, 0, 1)),
     'y': ((0, -1, 0), (0, 0, 1)),
     'z': ((0, 0, -1), (0, 1, 0)),
