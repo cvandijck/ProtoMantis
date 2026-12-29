@@ -30,7 +30,7 @@ uvx protomantis        # opens http://localhost:8080
 
 Or install it in an environment of your own, with Python 3.12 or later: `pip install protomantis`.
 
-Before the first release, or for the latest changes, run it from a clone of this repository:
+For the latest changes, run it from a clone of this repository:
 
 ```console
 uv run protomantis                                         # opens http://localhost:8080
