@@ -9,6 +9,7 @@ from protomantis.app.ui.actions import GraphActions
 from protomantis.app.ui.components.action_button import ActionButton
 from protomantis.app.ui.components.section_toggle import SectionToggle
 from protomantis.app.ui.components.value_editors import (
+    AngleDial,
     ChoiceSelect,
     NumberInput,
     TextInput,
@@ -124,7 +125,9 @@ class NodePanel(html.Div):
                 v_text=('port.type_label',),
                 classes='input-row__source',
             )
-            with v3.Template(v_else_if=("port.editor === 'number' || port.editor === 'slider'",)):
+            with v3.Template(v_else_if=("['number', 'slider', 'dial'].includes(port.editor)",)):
+                with v3.Template(v_if=("port.editor === 'dial'",)):
+                    AngleDial(self._state)
                 NumberInput(self._state)
             with v3.Template(v_else_if=("port.editor === 'switch'",)):
                 ValueSwitch(self._state)

@@ -54,3 +54,17 @@ def test_slider_shows_the_value_it_gives_within_a_wired_range(
 
     value_view = next(port for port in view.inputs if port.name == 'value')
     assert (value_view.value, value_view.minimum, value_view.maximum) == (value, 0.0, maximum)
+
+
+def test_only_angles_get_a_dial():
+    graph = Graph()
+    node = graph.add_node(build_library().get_component('vtk.vtkSphereSource'))
+    view = build_node_view(
+        node=node,
+        graph=graph,
+        result=NodeResult(status=NodeStatus.OK),
+        input_values={},
+        has_preview=True,
+    )
+    dials = [port.name for port in view.inputs if port.editor == 'dial']
+    assert dials == ['StartTheta', 'EndTheta', 'StartPhi', 'EndPhi']

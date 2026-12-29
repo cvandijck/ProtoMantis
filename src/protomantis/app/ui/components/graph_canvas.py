@@ -11,6 +11,7 @@ from protomantis.app.ui.actions import GraphActions
 from protomantis.app.ui.components.action_button import ActionButton
 from protomantis.app.ui.components.library_panel import ComponentRow
 from protomantis.app.ui.components.value_editors import (
+    AngleDial,
     ChoiceSelect,
     NumberInput,
     TextInput,
@@ -23,11 +24,11 @@ from protomantis.app.ui.scripts import CANVAS_REF
 from protomantis.graph.graph import Node, Wire
 
 _NODE_TYPE = 'component'
-# Client expression: the inputs that a node leaves out until it is unfolded. The value of a slider
-# or toggle is not one of them, as its control is in the node's header.
+# Client expression: the inputs that a node leaves out until it is unfolded. The value of a
+# slider, dial or toggle is not one of them, as the node has a control for it.
 _HIDDEN_INPUTS = (
     "node.inputs.filter((item) => !item.is_shown && !(item.name === 'value'"
-    " && ['slider', 'toggle'].includes(node.widget)))"
+    " && ['slider', 'dial', 'toggle'].includes(node.widget)))"
 )
 
 
@@ -151,6 +152,7 @@ class GraphCanvas(html.Div):
                     classes='action-btn graph-node__header-btn nodrag',
                 )
                 self._build_main_output()
+            self._build_dial()
             self._build_ports()
             self._build_fold_toggle()
             html.Div(
@@ -194,6 +196,20 @@ class GraphCanvas(html.Div):
                 classes='action-btn graph-node__header-btn nodrag',
             )
             self._build_main_output()
+
+    def _build_dial(self) -> None:
+        """The large dial of an angle node, under its header."""
+        with html.Div(
+            v_for=(
+                "port in node.inputs.filter((item) => node.widget === 'dial'"
+                " && item.name === 'value')"
+            ),
+            key=('port.name',),
+            classes='graph-node__dial nodrag',
+        ):
+            AngleDial(self._state, is_large=True)
+            with html.Div(classes='graph-node__editor'):
+                NumberInput(self._state)
 
     def _build_main_output(self) -> None:
         """The port of the first output, on the edge of the header."""
@@ -244,7 +260,9 @@ class GraphCanvas(html.Div):
             v_if=('port.editor && !port.sources.length',), classes='graph-node__editor nodrag'
         ):
             ValueSlider(self._state, v_if=("port.editor === 'slider'",))
-            with v3.Template(v_if=("port.editor === 'number' || port.editor === 'slider'",)):
+            with v3.Template(v_if=("port.editor === 'dial'",)):
+                AngleDial(self._state)
+            with v3.Template(v_if=("['number', 'slider', 'dial'].includes(port.editor)",)):
                 NumberInput(self._state)
             with v3.Template(v_else_if=("port.editor === 'switch'",)):
                 ValueSwitch(self._state)

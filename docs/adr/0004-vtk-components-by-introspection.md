@@ -15,7 +15,7 @@ VTK has hundreds of sources and filters, and more with each release. NumPy has h
 - A component is built when first used, so the app starts fast.
 - Every run creates a new VTK object, so runs share nothing.
 - `numpy_components.py` does the same for NumPy's functions, from their signatures.
-- The package has no components that wrap VTK or NumPy. Its own ones only give or show values: sliders, a toggle, a vector and a panel.
+- The package has no components that wrap VTK or NumPy. Its own ones only give or show values: sliders, an angle, a toggle, a vector and a panel.
 - Transforms and implicit functions also get an input per method that takes only numbers, such as `RotateZ`, `Translate` and `Scale` of `vtkTransform`. They run in the order of VTK's headers, so a transform scales first, then turns, then moves. Filters don't get them: there, such methods mostly edit lists, such as `DeleteSeed`.
 - A setting that takes `vtkPoints` or a `vtkMatrix4x4` takes a NumPy array, so that NumPy's results can go into VTK. This is one rule for every class, not a component.
 - Data objects, such as `vtkPolyData`, follow the same rule in both directions: each setting is an input and an output, as a NumPy array where it holds numbers. `vtkPointData` and `vtkCellData` read and set a named array. They change a copy, as other nodes use the same object.

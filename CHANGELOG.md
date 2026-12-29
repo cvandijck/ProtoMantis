@@ -16,13 +16,14 @@ links at the end of the file.
 - Drag either end of a wire to another port to move it, or drop it on an empty part of the canvas to remove it. A drag from a wired input now picks up its wire; the end at an output moves by the bit of wire next to the port, as a drag from the output itself still starts a new wire.
 - Buttons on the canvas to zoom in, zoom out and fit the whole graph.
 - Type the exact value of a slider on its node, and set its minimum, maximum and step there: the arrow on the node unfolds them, with ports to wire them.
+- Set an angle with a dial. Press the small one next to the number and it opens large: it turns by 15 degrees, or by one degree when you move farther out. The new Angle component has a dial of its own, to wire into any input.
 - Press on a number and move sideways to change it, on a node or in the Node tab, also for each coordinate of a vector. A click still lets you type.
 - Inputs with a known range, such as `TipLength` of `vtkArrowSource`, have a slider on the node, next to the field to type in.
 
 ### Changed
 <!-- changes in existing functionality -->
 - A number typed beyond the limits of its input changes to the nearest limit, and a whole-number input rounds it. The field used to keep showing what was typed, while VTK and the sliders used the limit. In your own components, `Limits` now holds for typed numbers too.
-- The sliders of angles go in steps of one degree.
+- Angles, such as `FeatureAngle` and `RotateX`, have a dial in place of a slider.
 - Pinching on a trackpad zooms the canvas about ten times as fast on Windows and Linux, so that it follows the fingers.
 - The `:main` image on Docker Hub is rebuilt after every merge, no longer once a night.
 
