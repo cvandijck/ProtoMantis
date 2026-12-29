@@ -12,7 +12,7 @@ links at the end of the file.
 
 ## [Unreleased]
 ### Added
-- The Docker image is on Docker Hub too, as `christophevd/protomantis`.
+- The Docker image is on Docker Hub too, as `christophevd/protomantis`. `:main` there has the latest changes, rebuilt every night.
 
 ### Changed
 <!-- changes in existing functionality -->
