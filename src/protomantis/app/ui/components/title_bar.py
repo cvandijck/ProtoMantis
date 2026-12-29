@@ -111,7 +111,7 @@ class TitleBar(v3.VAppBar):
                         name,
                         click=(
                             f"trigger('{self.server.trigger_name(self._actions.open_example)}', "
-                            f"['{name}']).then(() => utils.protomantis.fitCanvas())"
+                            f"['{name}']).then(() => utils.protomantis.fitNewGraph())"
                         ),
                     )
 

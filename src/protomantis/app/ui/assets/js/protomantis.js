@@ -189,7 +189,7 @@ function setupProtoMantis(config) {
         if (file) {
             const content = await file.text();
             await trame.trigger(triggers.openDocument, [content]);
-            fitCanvas();
+            fitNewGraph();
         }
         // So that the same file can be opened again
         input.value = '';
@@ -218,8 +218,12 @@ function setupProtoMantis(config) {
     }
 
     function fitCanvas() {
+        getCanvas().fitView({ padding: 0.15, maxZoom: 1 });
+    }
+
+    function fitNewGraph() {
         // After the canvas has measured the new nodes
-        setTimeout(() => getCanvas().fitView({ padding: 0.15, maxZoom: 1 }), 200);
+        setTimeout(fitCanvas, 200);
     }
 
     // ── The handle between the graph and the 3D view ─────────────────────────────────────────
@@ -283,6 +287,7 @@ function setupProtoMantis(config) {
         applyAccent,
         closeSearch,
         fitCanvas,
+        fitNewGraph,
         getLogo: (name) => accents[name].logo,
         groupLibrary,
         onDragStop,
@@ -298,5 +303,7 @@ function setupProtoMantis(config) {
         startResize,
         writeAccent: (name) => writeChoice(accentStorageKey, name),
         writeTheme: (name) => writeChoice(themeStorageKey, name),
+        zoomIn: () => getCanvas().zoomIn(),
+        zoomOut: () => getCanvas().zoomOut(),
     };
 }
