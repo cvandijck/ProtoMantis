@@ -102,6 +102,19 @@ claude plugin install way-of-working@cvandijck
 
 For cloud sessions, turn on `way-of-working`, `general` and `mattpocock-skills` in your claude.ai account instead. [Install](https://github.com/cvandijck/agent-skills#install) says how, and what to do when the install warns that `mattpocock-skills` is missing.
 
+## Citation
+
+If you use ProtoMantis in research or a publication, please cite it, with the version you used:
+
+```bibtex
+@software{protomantis,
+  author = {Van Dijck, Christophe},
+  title  = {{ProtoMantis}: Visual, node-based design of geometry in {Python}},
+  year   = {2026},
+  url    = {https://github.com/cvandijck/protomantis}
+}
+```
+
 ## License
 
 Copyright 2023 Christophe Van Dijck. Apache License 2.0; see [LICENSE](https://github.com/cvandijck/protomantis/blob/main/LICENSE). You may use, change and share ProtoMantis, also commercially. When you pass it on, or something made from it, include the license and the credit in [NOTICE](https://github.com/cvandijck/protomantis/blob/main/NOTICE), and say which files you changed.
