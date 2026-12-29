@@ -138,6 +138,12 @@ body {
     border-bottom-color: var(--color-accent);
 }
 
+/* A drag sideways changes the number; on a touch screen, up and down still scrolls */
+.bare-input--number:not(:focus) {
+    cursor: ew-resize;
+    touch-action: pan-y;
+}
+
 .bare-input::placeholder {
     color: var(--color-text-muted);
 }
