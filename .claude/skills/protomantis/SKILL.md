@@ -56,6 +56,7 @@ All paths are under `src/protomantis/` unless noted.
 
 - Colors, sizes and spacing are tokens in `app/ui/assets/css/variables.css`; no other file holds a raw color.
 - The accent color means state: selected, active or on. The `--color-kind-*` colors mean the kind of value of a port or wire, and are softer than every accent. Hairlines separate parts, not shadows or fills.
+- Icons are the solid style of the icon set in the `branding:button-icons` skill: Material Design Icons, and the set's own drawings in `app/ui/assets/icons/`, named with `get_own_icon`. A toggle keeps one icon and takes the accent while on; the eye, and the projection, which fills the current one of two, change theirs.
 - Every icon button is an `ActionButton`, so it has a tooltip and an accessible name.
 
 ## Checks
