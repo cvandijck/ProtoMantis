@@ -266,22 +266,18 @@ class GraphCanvas(html.Div):
     def _build_toolbar(self) -> None:
         with html.Div(
             classes='canvas-toolbar',
-            raw_attrs=[
-                'role="toolbar"',
-                'aria-label="Canvas tools"',
-                'aria-orientation="vertical"',
-            ],
+            raw_attrs=['role="toolbar"', 'aria-label="Canvas tools"'],
         ):
             for icon, label, function in (
-                ('mdi-magnify-plus', 'Zoom in', 'zoomIn'),
                 ('mdi-magnify-minus', 'Zoom out', 'zoomOut'),
+                ('mdi-magnify-plus', 'Zoom in', 'zoomIn'),
                 ('mdi-fit-to-screen', 'Fit graph', 'fitCanvas'),
             ):
                 ActionButton(
                     icon=icon,
                     label=f"'{label}'",
                     click=f'utils.protomantis.{function}()',
-                    location='end',
+                    location='top',
                 )
 
     def _build_search(self, library_state: TypedState[LibraryState]) -> None:
