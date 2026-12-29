@@ -35,6 +35,7 @@ links at the end of the file.
 
 ### Fixed
 <!-- any bug fixes -->
+- The selected node is on top in the 3D view where it shares a place with other geometry, such as a polygon in the face of its own extrusion.
 - A slider shows the value it gives when its range is wired or no longer holds the value it had.
 - The name of the graph lines up with the app's title in the title bar.
 - The line between the graph and the 3D view can be dragged to share the room between them.

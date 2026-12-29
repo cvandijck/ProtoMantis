@@ -10,6 +10,7 @@ from vtkmodules.vtkRenderingAnnotation import vtkAxesActor
 from vtkmodules.vtkRenderingCore import (
     vtkActor,
     vtkLight,
+    vtkMapper,
     vtkRenderer,
     vtkRenderWindow,
     vtkRenderWindowInteractor,
@@ -26,6 +27,9 @@ class RenderEngine:
     """
 
     def __init__(self) -> None:
+        # Holds for all of VTK; without it, mappers ignore their depth offsets
+        vtkMapper.SetResolveCoincidentTopologyToPolygonOffset()
+
         self.renderer = vtkRenderer()
         self.renderer.AutomaticLightCreationOff()
         light = vtkLight()
