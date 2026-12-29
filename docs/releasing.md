@@ -58,7 +58,7 @@ What the workflow does, in order; a failing step stops everything after it:
 | `changelog` | Fails unless the tag points at a commit on `main` and `CHANGELOG.md` has a non-empty `## [X.Y.Z]` section (`scripts/changelog_section.py`). Runs before anything is built. |
 | `checks` | Pre-commit and the full test suite, slow tests included. |
 | `build` | The wheel and the sdist, built once from the tag. |
-| `image` | Builds the Docker image, opens the app from it in a browser, and pushes that same image to `ghcr.io/cvandijck/protomantis` as `X.Y.Z`, and as `latest` unless it is an `-rc` tag. |
+| `image` | Builds the Docker image, opens the app from it in a browser, and pushes that same image to `ghcr.io/cvandijck/protomantis` and to `christophevd/protomantis` on Docker Hub, as `X.Y.Z`, and as `latest` unless it is an `-rc` tag. |
 | `pypi` | Uploads that wheel and sdist to [PyPI](https://pypi.org/project/protomantis/). An `-rc` tag becomes a prerelease there, which `pip` and `uv` skip unless asked for it. A version on PyPI can't be replaced, also not after deleting it. |
 | `github-release` | A GitHub release named "ProtoMantis X.Y.Z" with the CHANGELOG section as notes and the wheel and sdist attached; a prerelease for `-rc` tags. |
 
@@ -78,6 +78,16 @@ Do this before the first release; without it the `pypi` job fails, after the ima
    | Environment name | `pypi` |
 
 The first release creates the project on PyPI and turns the pending publisher into a normal one. Until then the name is not reserved. Renaming the repository, the workflow file or the environment means changing the publisher too.
+
+## One-time setup on Docker Hub
+
+Do this before the next release; without it the `image` job fails, before anything is published.
+
+1. On [Docker Hub](https://hub.docker.com/repository/create), create the repository `protomantis` under `christophevd`, with visibility **Public**. A repository that the first push creates may end up private.
+2. Create a [personal access token](https://app.docker.com/settings/personal-access-tokens) with **Read & Write** access.
+3. Add two [repository secrets on GitHub](https://github.com/cvandijck/protomantis/settings/secrets/actions): `DOCKERHUB_USERNAME`, which is `christophevd`, and `DOCKERHUB_TOKEN`, the token.
+
+A token can expire. The `image` job then fails at its login: replace the secret and choose **Re-run failed jobs**.
 
 ## One-time setup on GitHub
 

@@ -4,6 +4,8 @@
 docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/cvandijck/protomantis
 ```
 
+The same image is on Docker Hub, as `christophevd/protomantis`.
+
 Open <http://localhost:8080>. The image needs no internet access. Before the first release, or for your own changes, build it with `make build-docker` and start it with `make run-docker`.
 
 ## Sessions

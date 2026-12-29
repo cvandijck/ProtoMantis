@@ -1,5 +1,5 @@
 # Release on a v* tag pushed to main: CHANGELOG gate, full checks, then the
-# Docker image on GitHub's registry, and the wheel and sdist on PyPI and on a GitHub release.
+# Docker image on GitHub's registry and Docker Hub, and the wheel and sdist on PyPI and on a GitHub release.
 # Pushing the tag is the approval: nothing waits for a click.
 # The Tag release workflow (tag_release.yaml) pushes the tag and dispatches this one on it, since a
 # tag pushed with GITHUB_TOKEN starts no workflow. See "Releasing" in docs/releasing.md.
@@ -26,7 +26,8 @@ concurrency:
 
 env:
   PYTHON_VERSION: "3.12"
-  IMAGE: ghcr.io/cvandijck/protomantis
+  GHCR_IMAGE: ghcr.io/cvandijck/protomantis
+  DOCKERHUB_IMAGE: christophevd/protomantis
 
 jobs:
   # First, before anything is built or published: the tag needs its own CHANGELOG section and
@@ -153,18 +154,25 @@ jobs:
       - name: Open the app from the image
         run: make test-docker
 
+      # Both logins come before the first push, so that a missing or expired token stops the release
+      # while nothing is published yet.
       - name: Push the image
         env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.changelog.outputs.version }}
           PRERELEASE: ${{ needs.changelog.outputs.prerelease }}
         run: |
           echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          echo "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
           tags=("$VERSION")
           if [[ "$PRERELEASE" == false ]]; then tags+=(latest); fi
-          for tag in "${tags[@]}"; do
-            docker tag protomantis "$IMAGE:$tag"
-            docker push "$IMAGE:$tag"
+          for image in "$GHCR_IMAGE" "$DOCKERHUB_IMAGE"; do
+            for tag in "${tags[@]}"; do
+              docker tag protomantis "$image:$tag"
+              docker push "$image:$tag"
+            done
           done
 
   # After the image, since an upload to PyPI can't be replaced. PyPI accepts it from this
