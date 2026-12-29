@@ -25,6 +25,7 @@ links at the end of the file.
 
 ### Fixed
 <!-- any bug fixes -->
+- Double-clicking a value on a node selects it. It opened the search for components; that now opens only on an empty part of the canvas.
 
 ### Security
 <!-- vulnerabilities -->

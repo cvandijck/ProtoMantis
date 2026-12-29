@@ -123,6 +123,23 @@ def test_mounted_components_are_in_the_library(app_url: str, browser: Browser):
     page.locator('.component-row', has_text='Mounted component').wait_for()
 
 
+def test_double_click_selects_a_value_and_searches_on_the_empty_canvas(
+    app_url: str, browser: Browser
+):
+    page = open_app(browser=browser, url=app_url)
+    search = page.locator('.canvas-search')
+    value = page.locator('.graph-node').get_by_label('Radius', exact=True)
+    # Negative, as the browser by itself selects only the digits
+    value.fill('-1.5')
+    value.press('Enter')
+    value.dblclick()
+    assert page.evaluate('window.getSelection().toString()') == '-1.5'
+    assert search.count() == 0
+
+    page.locator('.graph-canvas').dblclick(position={'x': 20, 'y': 20})
+    search.wait_for()
+
+
 def test_page_opens_on_the_splash_in_the_accent_of_the_settings(app_url: str, browser: Browser):
     page = browser.new_page()
     # Without the client, the splash stays

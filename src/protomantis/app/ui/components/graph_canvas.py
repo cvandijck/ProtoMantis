@@ -42,8 +42,9 @@ class GraphCanvas(html.Div):
     ) -> None:
         super().__init__(
             classes='graph-canvas',
+            # The nodes and wires are inside the pane too: only the pane itself is empty canvas
             raw_attrs=[
-                "@dblclick=\"$event.target.closest('.vue-flow__pane')"
+                "@dblclick=\"$event.target.matches('.vue-flow__pane')"
                 ' && utils.protomantis.openSearch($event)"'
             ],
             **kwargs,
