@@ -248,6 +248,8 @@ body {
 
 .title-bar__name {
     width: var(--width-name-input);
+    /* Centered in the bar, smaller text ends higher: this puts it on the line of the title */
+    padding-top: var(--space-xs);
     border-bottom-color: transparent;
     font-family: inherit;
     font-size: var(--font-size);
