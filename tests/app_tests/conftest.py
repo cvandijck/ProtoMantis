@@ -2,6 +2,9 @@ from collections.abc import Generator
 from pathlib import Path
 
 import pytest
+from trame.app import get_server
+
+from protomantis.app.app import App
 
 
 @pytest.fixture(scope='session', autouse=True)
@@ -13,3 +16,8 @@ def wasm_folder(tmp_path_factory: pytest.TempPathFactory) -> Generator[Path]:
     with pytest.MonkeyPatch.context() as monkeypatch:
         monkeypatch.setenv('VTK_WASM_DIR_OVERRIDE', str(folder))
         yield folder
+
+
+@pytest.fixture(scope='session')
+def app() -> App:
+    return App(server=get_server(name='test', client_type='vue3'))

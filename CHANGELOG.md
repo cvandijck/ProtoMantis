@@ -25,6 +25,7 @@ links at the end of the file.
 
 ### Fixed
 <!-- any bug fixes -->
+- The line between the graph and the 3D view can be dragged to share the room between them.
 
 ### Security
 <!-- vulnerabilities -->

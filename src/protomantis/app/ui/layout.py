@@ -115,8 +115,12 @@ class AppLayout(VAppLayout):
             html.Div(
                 v_show=(graph_open,),
                 classes='resize-handle',
-                pointerdown='utils.protomantis.startResize($event)',
-                raw_attrs=['role="separator"', 'aria-label="Graph width"'],
+                raw_attrs=[
+                    # Not a keyword: trame leaves out the events it doesn't know
+                    '@pointerdown="utils.protomantis.startResize($event)"',
+                    'role="separator"',
+                    'aria-label="Graph width"',
+                ],
             )
             with html.Div(classes='viewport'):
                 view = vtklocal.LocalView(

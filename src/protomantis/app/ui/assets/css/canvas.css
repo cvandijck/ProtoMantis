@@ -443,4 +443,9 @@
     .resize-handle::after {
         inset: calc((var(--size-resize-hit) - var(--size-resize-line)) / 2) 0;
     }
+
+    .resize-handle:hover::after,
+    .resize-handle:active::after {
+        inset: calc((var(--size-resize-hit) - var(--size-resize-line-active)) / 2) 0;
+    }
 }
