@@ -39,6 +39,7 @@ All paths are under `src/protomantis/` unless noted.
 | Page, widgets, styles, browser script | `app/ui/layout.py`, `app/ui/components/`, `app/ui/assets/` |
 | The themes, the accents and the error color; the logo, in shades of the accent | `app/ui/themes.py`, `app/ui/logo.py` |
 | Example graphs (generated) | `scripts/build_examples.py`, `data/examples/` |
+| The README's logo (generated from the app's) | `scripts/build_readme_logo.py`, `docs/images/logo-*.svg` |
 | Errors that end the console script with an exit code (`CodedError`) | `exceptions.py` |
 | Files shipped with the package (`get_resource_path`) | `resources.py`, `data/` |
 | The Docker image: Apache, the launcher of a process per browser session, and its test (ADR 0005) | `Dockerfile`, `docker/`, `tests/docker_tests/` |

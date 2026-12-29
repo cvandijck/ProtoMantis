@@ -1,8 +1,13 @@
-# ProtoMantis
-
 <!-- PyPI shows this file too: write links and images as full URLs, since relative ones break there. -->
 
-<p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/cvandijck/protomantis/main/docs/images/logo-dark.svg">
+    <img alt="ProtoMantis" src="https://raw.githubusercontent.com/cvandijck/protomantis/main/docs/images/logo-light.svg" width="200">
+  </picture>
+</p>
+
+<p align="center">
   <a href="https://github.com/cvandijck/protomantis/actions/workflows/test.yaml"><img alt="CI" src="https://github.com/cvandijck/protomantis/actions/workflows/test.yaml/badge.svg?branch=main"></a>
   <a href="https://github.com/cvandijck/protomantis/actions/workflows/weekly.yaml"><img alt="Weekly" src="https://github.com/cvandijck/protomantis/actions/workflows/weekly.yaml/badge.svg?branch=main"></a>
   <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-blue">

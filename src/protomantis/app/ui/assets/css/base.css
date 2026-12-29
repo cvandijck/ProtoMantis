@@ -241,6 +241,11 @@ body {
     margin-inline-end: var(--space-title-bar-end);
 }
 
+.title-bar .v-btn.v-btn--icon {
+    width: var(--size-title-bar-btn);
+    height: var(--size-title-bar-btn);
+}
+
 .title-bar__name {
     width: var(--width-name-input);
     border-bottom-color: transparent;
@@ -255,6 +260,20 @@ body {
 
 .title-bar__file {
     display: none;
+}
+
+/* On a phone the buttons take the room: the logo stands for the app */
+@media (max-width: 600px) {
+    .title-bar .v-toolbar-title {
+        display: none;
+    }
+
+    .title-bar__name {
+        flex: 0 1 var(--width-name-input);
+        min-width: 0;
+        margin-inline-start: var(--space-md);
+        text-overflow: ellipsis;
+    }
 }
 
 .app-footer.v-footer {

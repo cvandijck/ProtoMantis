@@ -33,6 +33,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    'fonttools', # draws the name in the README's logo
     'playwright>=1.56',
     'pre-commit',
     'pytest',

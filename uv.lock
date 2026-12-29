@@ -1417,6 +1417,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "fonttools" },
     { name = "playwright" },
     { name = "pre-commit" },
     { name = "pytest" },
@@ -1440,6 +1441,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "fonttools" },
     { name = "playwright", specifier = ">=1.56" },
     { name = "pre-commit" },
     { name = "pytest" },
