@@ -16,6 +16,7 @@ from protomantis.app.ui.components.title_bar import TITLE, TitleBar
 from protomantis.app.ui.components.viewport_toolbar import ViewportToolbar
 from protomantis.app.ui.logo import build_logo
 from protomantis.app.ui.scripts import build_restore_appearance_expression, build_script
+from protomantis.app.ui.splash import build_closed_template
 from protomantis.app.ui.style import build_svg_data_uri, read_stylesheet
 from protomantis.app.ui.themes import ACCENTS, build_vuetify_themes
 
@@ -38,6 +39,10 @@ class AppLayout(VAppLayout):
         server.state.trame__title = TITLE
         server.state.trame__favicon = build_svg_data_uri(
             build_logo(ACCENTS[config.default_accent].bright)
+        )
+        server.state.trame__template_error = build_closed_template(
+            dark_theme_key=str(state.layout.name.dark_theme),
+            accent_key=str(state.layout.name.accent),
         )
         self._config = config
         self._app_state = state
