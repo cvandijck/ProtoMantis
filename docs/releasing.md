@@ -58,9 +58,13 @@ What the workflow does, in order; a failing step stops everything after it:
 | `changelog` | Fails unless the tag points at a commit on `main` and `CHANGELOG.md` has a non-empty `## [X.Y.Z]` section (`scripts/changelog_section.py`). Runs before anything is built. |
 | `checks` | Pre-commit and the full test suite, slow tests included. |
 | `build` | The wheel and the sdist, built once from the tag. |
-| `image` | Builds the Docker image, opens the app from it in a browser, and pushes that same image to `ghcr.io/cvandijck/protomantis` and to `christophevd/protomantis` on Docker Hub, as `X.Y.Z`, and as `latest` unless it is an `-rc` tag. |
+| `image` | Builds the Docker image, opens the app from it in a browser, and pushes that same image to `ghcr.io/cvandijck/protomantis` and to `christophevd/protomantis` on Docker Hub, as `X.Y.Z`, and as `latest` unless it is an `-rc` tag. On Docker Hub also as `main`, when the tag is still the head of `main`. |
 | `pypi` | Uploads that wheel and sdist to [PyPI](https://pypi.org/project/protomantis/). An `-rc` tag becomes a prerelease there, which `pip` and `uv` skip unless asked for it. A version on PyPI can't be replaced, also not after deleting it. |
 | `github-release` | A GitHub release named "ProtoMantis X.Y.Z" with the CHANGELOG section as notes and the wheel and sdist attached; a prerelease for `-rc` tags. |
+
+## The image for staging
+
+`christophevd/protomantis:main` on Docker Hub is the image of `main`, for a staging server to follow. The **Docker** workflow (`.github/workflows/docker.yaml`) builds, tests and pushes it every night that `main` changed. To have it right away, run that workflow by hand on `main`: Actions → **Docker** → Run workflow. GitHub's registry gets releases only.
 
 ## One-time setup on PyPI
 
@@ -81,7 +85,7 @@ The first release creates the project on PyPI and turns the pending publisher in
 
 ## One-time setup on Docker Hub
 
-Do this before the next release; without it the `image` job fails, before anything is published.
+Without it, the nightly **Docker** run fails, and a release fails in its `image` job, before anything is published.
 
 1. On [Docker Hub](https://hub.docker.com/repository/create), create the repository `protomantis` under `christophevd`, with visibility **Public**. A repository that the first push creates may end up private.
 2. Create a [personal access token](https://app.docker.com/settings/personal-access-tokens) with **Read & Write** access.
