@@ -60,9 +60,7 @@ class NumberInput(html.Input):
             type='number',
             step='any',
             value=(build_value_expression(state),),
-            change=build_set_expression(
-                "$event.target.value === '' ? null : Number($event.target.value)"
-            ),
+            change=build_set_expression('utils.protomantis.parseNumber($event.target.value, port)'),
             classes='bare-input input-row__number',
             raw_attrs=[':aria-label="port.label"', _SELECT_ON_DOUBLE_CLICK],
         )

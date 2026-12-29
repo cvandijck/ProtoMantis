@@ -163,12 +163,7 @@
     font-weight: var(--font-weight-bold);
 }
 
-.graph-node__value {
-    min-width: 5ch;
-    text-align: end;
-}
-
-.graph-node__eye.action-btn.v-btn.v-btn--icon {
+.graph-node__header-btn.action-btn.v-btn.v-btn--icon {
     width: var(--height-node-row);
     height: var(--height-node-row);
 }
@@ -241,7 +236,9 @@
 /* The value of an input: a filled field that shows its line only while someone types in it */
 .graph-node__editor {
     display: flex;
+    align-items: center;
     justify-content: flex-end;
+    gap: var(--space-lg);
     margin-inline-start: auto;
 }
 
@@ -259,6 +256,15 @@
     border-bottom-color: var(--color-accent);
 }
 
+/* Leaves the room to the slider */
+.graph-node__header--widget .graph-node__editor .bare-input {
+    width: var(--width-node-number-compact);
+}
+
+.graph-node__header--widget .graph-node__header-btn {
+    margin-inline: calc(-1 * var(--space-sm));
+}
+
 .graph-node__editor .input-row__text {
     width: var(--width-node-text);
 }
@@ -270,6 +276,11 @@
 
 .graph-node__editor .input-row__vector .bare-input {
     width: 100%;
+}
+
+.graph-node__editor .v-slider {
+    flex: none;
+    width: var(--width-node-slider);
 }
 
 .graph-node__editor .v-select {

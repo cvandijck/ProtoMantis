@@ -41,8 +41,10 @@
     --share-graph: 55%;
     --size-pane-min: 280px;
     --width-node-min: 150px;
-    --width-node-widget: 190px;
+    --width-node-widget: 220px;
+    --width-node-slider: 84px;
     --width-node-number: 64px;
+    --width-node-number-compact: 52px;
     --width-node-vector: 114px;
     --width-node-text: 104px;
     --width-node-choice: 144px;

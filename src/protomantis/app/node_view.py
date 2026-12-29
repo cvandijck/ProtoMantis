@@ -1,5 +1,6 @@
 """What the browser shows of a node: its ports, their values and how the last run went."""
 
+from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
@@ -8,7 +9,7 @@ from pydantic import BaseModel
 from protomantis.graph.component import Component, InputPort
 from protomantis.graph.evaluation import NodeResult, NodeStatus
 from protomantis.graph.graph import Graph, Node
-from protomantis.graph.ports import PortKind, describe_value
+from protomantis.graph.ports import PortKind, convert_value, describe_value
 
 # The most rows of an array, or items of a list, that a panel node shows.
 _MAX_PANEL_ROWS = 12
@@ -68,7 +69,14 @@ class NodeView(BaseModel):
     text: list[str]
 
 
-def build_node_view(node: Node, graph: Graph, result: NodeResult, has_preview: bool) -> NodeView:
+def build_node_view(
+    node: Node,
+    graph: Graph,
+    result: NodeResult,
+    input_values: Mapping[str, Any],
+    has_preview: bool,
+) -> NodeView:
+    """``input_values`` are those that the node ran with, from its wires or as typed."""
     component = node.component
     wires = graph.list_wires_to(node.id)
     inputs = []
@@ -79,6 +87,8 @@ def build_node_view(node: Node, graph: Graph, result: NodeResult, has_preview: b
                 source = graph.get_node(wire.source).component
                 sources.append(f'{source.name} · {format_port_name(wire.source_port)}')
         inputs.append(_build_input_view(node=node, port=port, sources=sources))
+    if component.widget == 'slider':
+        _set_slider_range(inputs=inputs, node=node, result=result, input_values=input_values)
     return NodeView(
         id=node.id,
         name=component.name,
@@ -108,10 +118,6 @@ def _build_input_view(node: Node, port: InputPort, sources: list[str]) -> InputV
         # A coordinate is empty until someone fills in all three
         value = [number if number == '' else float(number) for number in value]
     minimum, maximum, step = port.type.minimum, port.type.maximum, port.type.step
-    if node.component.widget == 'slider' and port.name == 'value':
-        # This component's own inputs set the range of its slider
-        minimum, maximum, step = (node.get_value(name) for name in ('minimum', 'maximum', 'step'))
-        editor = 'slider'
     if step is None and port.type.kind is PortKind.INTEGER:
         step = 1
     elif step is None and minimum is not None and maximum is not None:
@@ -133,6 +139,31 @@ def _build_input_view(node: Node, port: InputPort, sources: list[str]) -> InputV
         group=port.group,
         sources=sources,
     )
+
+
+def _set_slider_range(
+    inputs: list[InputView], node: Node, result: NodeResult, input_values: Mapping[str, Any]
+) -> None:
+    """Give the value of a slider node the range that the node's other inputs set."""
+    numbers = {}
+    for name in ('value', 'minimum', 'maximum', 'step'):
+        numbers[name] = node.get_value(name)
+        port = node.component.get_input(name)
+        # Without a value on its wire, the node ran with the default
+        number = input_values.get(name, port.default)
+        # A list on a wire gives several numbers, of which a slider can show none
+        if result.status is NodeStatus.OK and np.size(number) == 1:
+            numbers[name] = convert_value(number, port.type)
+
+    value_view = next(view for view in inputs if view.name == 'value')
+    value_view.editor = 'slider'
+    value_view.value = numbers['value']
+    value_view.minimum = numbers['minimum']
+    value_view.maximum = numbers['maximum']
+    value_view.step = numbers['step']
+    if result.status is NodeStatus.OK:
+        # What the node gives, also when its range has moved away from the typed value
+        value_view.value = min(max(numbers['value'], numbers['minimum']), numbers['maximum'])
 
 
 def _is_changed(node: Node, port: InputPort) -> bool:
