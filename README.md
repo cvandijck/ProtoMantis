@@ -104,4 +104,4 @@ For cloud sessions, turn on `way-of-working`, `general` and `mattpocock-skills` 
 
 ## License
 
-MIT; see [LICENSE](https://github.com/cvandijck/protomantis/blob/main/LICENSE).
+Copyright 2023 Christophe Van Dijck. Apache License 2.0; see [LICENSE](https://github.com/cvandijck/protomantis/blob/main/LICENSE). You may use, change and share ProtoMantis, also commercially. When you pass it on, or something made from it, include the license and the credit in [NOTICE](https://github.com/cvandijck/protomantis/blob/main/NOTICE), and say which files you changed.

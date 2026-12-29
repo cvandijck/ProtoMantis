@@ -22,6 +22,7 @@ links at the end of the file.
 
 ### Changed
 <!-- changes in existing functionality -->
+- ProtoMantis is now under the Apache License 2.0; version 0.1.0 was under the MIT license. You can still use it commercially. Whoever passes it on, or something made from it, includes the credit in the new `NOTICE` file and says which files they changed.
 - A number typed beyond the limits of its input changes to the nearest limit, and a whole-number input rounds it. The field used to keep showing what was typed, while VTK and the sliders used the limit. In your own components, `Limits` now holds for typed numbers too.
 - Angles, such as `FeatureAngle` and `RotateX`, have a dial in place of a slider.
 - Pinching on a trackpad zooms the canvas about ten times as fast on Windows and Linux, so that it follows the fingers.
