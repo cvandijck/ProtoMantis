@@ -1,8 +1,5 @@
 # Changelog
-All notable changes to ProtoMantis will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+What changed for users of ProtoMantis, by release. The headings are those of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and [docs/releasing.md](https://github.com/cvandijck/protomantis/blob/main/docs/releasing.md) says how the version numbers are chosen.
 
 <!--
 Releasing (docs/releasing.md): rename "## [Unreleased]" to "## [X.Y.Z] - YYYY-MM-DD", drop its
@@ -12,7 +9,6 @@ links at the end of the file.
 
 ## [Unreleased]
 ### Added
-<!-- new features -->
 - How to cite ProtoMantis: in the README, and behind the "Cite this repository" button on GitHub.
 - Drag either end of a wire to another port to move it, or drop it on an empty part of the canvas to remove it. A drag from a wired input now picks up its wire; the end at an output moves by the bit of wire next to the port, as a drag from the output itself still starts a new wire.
 - Buttons on the canvas to zoom in, zoom out and fit the whole graph.
@@ -22,7 +18,6 @@ links at the end of the file.
 - Inputs with a known range, such as `TipLength` of `vtkArrowSource`, have a slider on the node, next to the field to type in.
 
 ### Changed
-<!-- changes in existing functionality -->
 - ProtoMantis is now under the Apache License 2.0; version 0.1.0 was under the MIT license. You can still use it commercially. Whoever passes it on, or something made from it, includes the credit in the new `NOTICE` file and says which files they changed.
 - A number typed beyond the limits of its input changes to the nearest limit, and a whole-number input rounds it. The field used to keep showing what was typed, while VTK and the sliders used the limit. In your own components, `Limits` now holds for typed numbers too.
 - Angles, such as `FeatureAngle` and `RotateX`, have a dial in place of a slider.
@@ -30,13 +25,10 @@ links at the end of the file.
 - The `:main` image on Docker Hub is rebuilt after every merge, no longer once a night.
 
 ### Deprecated
-<!-- soon-to-be removed features -->
 
 ### Removed
-<!-- now removed features -->
 
 ### Fixed
-<!-- any bug fixes -->
 - The selected node is on top in the 3D view where it shares a place with other geometry, such as a polygon in the face of its own extrusion.
 - A slider shows the value it gives when its range is wired or no longer holds the value it had.
 - The name of the graph lines up with the app's title in the title bar.
@@ -44,7 +36,6 @@ links at the end of the file.
 - Double-clicking a value on a node selects it. It opened the search for components; that now opens only on an empty part of the canvas.
 
 ### Security
-<!-- vulnerabilities -->
 
 ## [0.1.0] - 2026-12-29
 ### Added
