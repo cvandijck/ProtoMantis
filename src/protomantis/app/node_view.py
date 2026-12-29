@@ -148,10 +148,12 @@ def _set_slider_range(
     numbers = {}
     for name in ('value', 'minimum', 'maximum', 'step'):
         numbers[name] = node.get_value(name)
+        port = node.component.get_input(name)
+        # Without a value on its wire, the node ran with the default
+        number = input_values.get(name, port.default)
         # A list on a wire gives several numbers, of which a slider can show none
-        if result.status is NodeStatus.OK and np.size(input_values[name]) == 1:
-            port_type = node.component.get_input(name).type
-            numbers[name] = convert_value(input_values[name], port_type)
+        if result.status is NodeStatus.OK and np.size(number) == 1:
+            numbers[name] = convert_value(number, port.type)
 
     value_view = next(view for view in inputs if view.name == 'value')
     value_view.editor = 'slider'

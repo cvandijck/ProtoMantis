@@ -1,3 +1,7 @@
+from typing import Any
+
+import pytest
+
 from protomantis.app.node_view import build_node_view
 from protomantis.components.library import build_library
 from protomantis.graph.evaluation import GraphEvaluator, NodeResult, NodeStatus
@@ -19,11 +23,21 @@ def test_only_a_value_other_than_the_default_counts_as_changed():
     assert view.input_groups == ['More']
 
 
-def test_slider_shows_the_value_it_gives_within_a_wired_range():
+@pytest.mark.parametrize(
+    ('source_id', 'source_values', 'value', 'maximum'),
+    [
+        ('inputs.integer_slider', {'value': 3}, 3.0, 3.0),
+        # A panel without a wire gives nothing, which leaves the default range
+        ('inputs.panel', {}, 8.0, 10.0),
+    ],
+)
+def test_slider_shows_the_value_it_gives_within_a_wired_range(
+    source_id: str, source_values: dict[str, Any], value: float, maximum: float
+):
     library = build_library()
     graph = Graph()
-    limit = graph.add_node(library.get_component('inputs.integer_slider'))
-    limit.values = {'value': 3}
+    limit = graph.add_node(library.get_component(source_id))
+    limit.values = source_values
     slider = graph.add_node(library.get_component('inputs.number_slider'))
     slider.values = {'value': 8.0}
     graph.add_wire(source=limit.id, source_port='result', target=slider.id, target_port='maximum')
@@ -39,4 +53,4 @@ def test_slider_shows_the_value_it_gives_within_a_wired_range():
     )
 
     value_view = next(port for port in view.inputs if port.name == 'value')
-    assert (value_view.value, value_view.minimum, value_view.maximum) == (3.0, 0.0, 3.0)
+    assert (value_view.value, value_view.minimum, value_view.maximum) == (value, 0.0, maximum)
