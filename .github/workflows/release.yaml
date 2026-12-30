@@ -146,6 +146,17 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: true
 
+      # Before the build, which gets Ubuntu from Docker Hub. A missing or expired token stops the
+      # release here, while nothing is published yet.
+      - name: Log in to the registries
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          echo "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+
       - name: Build the image
         run: make build-docker
 
@@ -155,18 +166,11 @@ jobs:
       - name: Open the app from the image
         run: make test-docker
 
-      # Both logins come before the first push, so that a missing or expired token stops the release
-      # while nothing is published yet.
       - name: Push the image
         env:
-          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
-          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.changelog.outputs.version }}
           PRERELEASE: ${{ needs.changelog.outputs.prerelease }}
         run: |
-          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          echo "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
           tags=("$VERSION")
           if [[ "$PRERELEASE" == false ]]; then tags+=(latest); fi
           for image in "$GHCR_IMAGE" "$DOCKERHUB_IMAGE"; do
