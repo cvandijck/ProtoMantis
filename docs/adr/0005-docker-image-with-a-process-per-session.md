@@ -14,7 +14,7 @@ One ProtoMantis process holds one graph (ADR 0003), so everyone who opens it edi
 - `wslink`'s launcher, which trame installs anyway, starts a `protomantis` process per browser session. Apache serves the page and passes each websocket to its process.
 - The image is Ubuntu 24.04 with its own Python 3.12, `libx11-6`, which VTK crashes without, and VTK's 32-bit browser build. Everything in it runs as an unprivileged user.
 - A test opens the app from the image in a browser, while the container can't reach the internet. A release pushes that same image to GitHub's registry, which needs no other account, and to Docker Hub, Docker's default registry and where many people look for images (added 2026-12-29). For staging, every merge to `main` pushes its image to Docker Hub as `:main`; a tag per commit would pile up.
-- Base images come from GitHub's and Amazon's registries, as Docker Hub limits downloads without a login.
+- Base images come from GitHub's registry and Docker Hub. The workflows log in to Docker Hub, which limits downloads without a login. Until 2026-12-30 Ubuntu came from Amazon's registry, which refused it ("Data limit exceeded") in several builds.
 
 ## Consequences
 

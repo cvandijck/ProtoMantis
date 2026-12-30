@@ -2,11 +2,11 @@
 # `protomantis` process per browser session, as one process shares its graph between all browsers.
 # ADR 0005 has the reasoning, docs/docker.md how to run it.
 #
-# The layers go from what changes least to what changes most. Dependabot bumps the images. They come
-# from registries that don't limit anonymous downloads as Docker Hub does.
+# The layers go from what changes least to what changes most. Dependabot bumps the images. The
+# workflows log in to Docker Hub first, as it limits anonymous downloads.
 FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
-FROM public.ecr.aws/docker/library/ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
+FROM docker.io/library/ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
 
 # The server never draws, but VTK's render window still needs libX11.
 RUN apt-get update \
