@@ -138,7 +138,7 @@ docstring-code-format = false
 python-platform = 'linux'
 
 [tool.ty.src]
-include = ['src', 'scripts', 'tests']
+include = ['src', 'scripts', 'docker', 'tests']
 
 [tool.ty.terminal]
 error-on-warning = true # an unused ignore comment is a warning
