@@ -8,9 +8,11 @@ import yaml
 from protomantis.app.app import App
 from protomantis.app.controller.graph import GraphController
 from protomantis.app.examples import EXAMPLES_FOLDER
+from protomantis.app.scene import GraphScene
 from protomantis.app.state import AppState
 from protomantis.graph.document import GraphDocument
 from protomantis.resources import get_resource_path
+from protomantis.vtk.engine import RenderEngine
 
 EXAMPLES = sorted(path.stem for path in get_resource_path(EXAMPLES_FOLDER).glob('*.yaml'))
 
@@ -179,6 +181,25 @@ def test_graph_of_the_command_line_saves_to_its_path(
     controller.rename_document('Renamed again')
     controller.save_to_path()
     assert path.read_text(encoding='utf-8') == content
+
+
+def test_moved_nodes_are_drawn_where_they_are_after_a_reload(app: App):
+    """A page that loads draws what the canvas last got, not what the browser before it moved."""
+    controller = GraphController(
+        state=app.state,
+        library=app.library,
+        scene=GraphScene(RenderEngine()),
+        view=app.controller.view,
+    )
+    drawn_positions = {}
+    controller.register_canvas(
+        lambda nodes, _wires, _selected_ids: drawn_positions.update(
+            {node.id: (node.x, node.y) for node in nodes}
+        )
+    )
+    controller.open_example('Twisted tower')
+    controller.move_nodes({'n1': {'x': 1.0, 'y': 2.0}})
+    assert drawn_positions['n1'] == (1.0, 2.0)
 
 
 def test_unfolded_nodes_stay_so_until_another_graph_opens(

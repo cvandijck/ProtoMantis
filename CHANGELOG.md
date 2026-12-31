@@ -22,6 +22,7 @@ links at the end of the file.
 ### Removed
 
 ### Fixed
+- Nodes that you moved stay in place when you reload the page. They went back to where they were before the drag, unless another change to the graph came after it.
 
 ### Security
 
