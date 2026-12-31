@@ -355,6 +355,16 @@ body {
     color: var(--color-text-muted);
 }
 
+/* As wide as the name, for the dot after it. Other browsers keep the fixed width */
+@supports (field-sizing: content) {
+    .title-bar__name {
+        field-sizing: content;
+        width: auto;
+        min-width: var(--space-xl);
+        max-width: var(--width-name-input);
+    }
+}
+
 .title-bar__name:hover {
     border-bottom-color: var(--color-outline);
 }
@@ -363,7 +373,9 @@ body {
     flex: none;
     width: var(--size-unsaved-dot);
     height: var(--size-unsaved-dot);
-    margin-inline-end: var(--space-lg);
+    /* On the line of the name, which stands lower than the middle of the bar */
+    margin-block-start: var(--space-xs);
+    margin-inline-start: var(--space-md);
     border-radius: 50%;
     background: var(--color-text-muted);
 }
@@ -384,13 +396,10 @@ body {
         display: none;
     }
 
-    .title-bar__unsaved {
-        margin-inline: var(--space-md);
-    }
-
     .title-bar__name {
-        flex: 0 1 var(--width-name-input);
-        min-width: 0;
+        flex: 0 1 auto;
+        min-width: var(--space-xl);
+        margin-inline-start: var(--space-md);
         text-overflow: ellipsis;
     }
 }
