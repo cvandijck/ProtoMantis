@@ -40,7 +40,7 @@ class TitleBar(v3.VAppBar):
             html.Input(
                 classes='bare-input title-bar__name',
                 value=(graph.name,),
-                change=f'{graph.name} = $event.target.value',
+                change=(actions.rename_document, '[$event.target.value]'),
                 raw_attrs=['aria-label="Name of the graph"', 'spellcheck="false"'],
             )
             v3.VSpacer()

@@ -9,6 +9,8 @@ links at the end of the file.
 
 ## [Unreleased]
 ### Added
+- Your browser keeps the open graph after every change. It comes back when you reload the page, open it again later or restart ProtoMantis, also in Docker. A graph file on the command line goes first. The kept graph stays in that one browser: save it to a file to share it or to have a copy.
+- Undo takes back a new name of the graph.
 
 ### Changed
 - Graphs are saved as YAML, which is easier to read, edit and compare: a wire is one line, and so are the values of a node. JSON files from earlier versions still open.

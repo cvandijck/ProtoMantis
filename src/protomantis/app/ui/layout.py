@@ -55,6 +55,7 @@ class AppLayout(VAppLayout):
                     dark_theme_key=str(state.layout.name.dark_theme),
                     accent_key=str(state.layout.name.accent),
                 )
+                + ' utils.protomantis.restoreGraph();'
             )
             client.Style(read_stylesheet())
             TitleBar(state=state, actions=controller.graph)

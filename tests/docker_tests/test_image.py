@@ -117,6 +117,20 @@ def test_each_browser_has_its_own_graph_and_3d_view(app_url: str, browser: Brows
     assert second.locator('.graph-node').count() == num_nodes
 
 
+def test_reload_goes_on_with_the_graph(app_url: str, browser: Browser):
+    """Each page load gets a new process, so the graph has to come from the browser."""
+    page = open_app(browser=browser, url=app_url)
+    num_nodes = page.locator('.graph-node').count()
+    page.locator('.graph-node__name', has_text='vtkRotationalExtrusionFilter').click()
+    page.keyboard.press('Delete')
+    page.wait_for_function("localStorage.getItem('protomantis.graph') !== null")
+    page.reload()
+    wait_until(
+        is_met_func=lambda: page.locator('.graph-node').count() == num_nodes - 1,
+        message='the graph did not come back',
+    )
+
+
 def test_mounted_components_are_in_the_library(app_url: str, browser: Browser):
     page = open_app(browser=browser, url=app_url)
     page.get_by_placeholder('Search components').fill('Mounted')
