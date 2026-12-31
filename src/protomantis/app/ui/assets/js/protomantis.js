@@ -358,8 +358,8 @@ function setupProtoMantis(config) {
     async function saveFile(name) {
         const content = await trame.trigger(triggers.serializeDocument);
         const stem = name.replace(/[^\w.-]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
-        const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
-        downloadUrl(url, `${stem || 'graph'}.json`);
+        const url = URL.createObjectURL(new Blob([content], { type: 'application/yaml' }));
+        downloadUrl(url, `${stem || 'graph'}.yaml`);
         URL.revokeObjectURL(url);
     }
 

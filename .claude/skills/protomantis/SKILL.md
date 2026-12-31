@@ -22,7 +22,7 @@ All paths are under `src/protomantis/` unless noted.
 | What a component is: inputs, outputs, how to run it | `graph/component.py` |
 | Nodes and wires, without loops | `graph/graph.py` |
 | Running a graph: only what changed, once per item of a list, errors per node | `graph/evaluation.py` |
-| The JSON file format of a graph | `graph/document.py` |
+| The file format of a graph, in YAML; it reads JSON too | `graph/document.py` |
 | Components from Python functions and classes (`@component`) | `components/python_components.py` |
 | Components from NumPy functions, and from VTK classes by introspection | `components/numpy_components.py`, `components/vtk_components.py` |
 | VTK's data objects as components: their points, cells and named arrays, to NumPy and back | `components/vtk_data_components.py` |

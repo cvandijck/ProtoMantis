@@ -7,7 +7,7 @@ EXAMPLES_FOLDER = 'examples'
 
 
 def list_examples() -> list[str]:
-    return sorted(path.stem for path in get_resource_path(EXAMPLES_FOLDER).glob('*.json'))
+    return sorted(path.stem for path in get_resource_path(EXAMPLES_FOLDER).glob('*.yaml'))
 
 
 def load_example(name: str) -> GraphDocument:
@@ -18,5 +18,5 @@ def load_example(name: str) -> GraphDocument:
     """
     if name not in list_examples():
         raise KeyError(f'there is no example {name!r}')
-    path = get_resource_path(EXAMPLES_FOLDER) / f'{name}.json'
-    return GraphDocument.model_validate_json(path.read_text(encoding='utf-8'))
+    path = get_resource_path(EXAMPLES_FOLDER) / f'{name}.yaml'
+    return GraphDocument.from_yaml(path.read_text(encoding='utf-8'))

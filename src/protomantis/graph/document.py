@@ -1,8 +1,11 @@
 """The file format of a graph."""
 
+import json
+import math
 from collections.abc import Callable
 from typing import Any, Literal
 
+import yaml
 from pydantic import BaseModel, ConfigDict
 
 from protomantis.graph.component import Component
@@ -40,6 +43,31 @@ class GraphDocument(BaseModel):
     name: str = 'Untitled'
     nodes: list[NodeRecord] = []
     wires: list[WireRecord] = []
+
+    @classmethod
+    def from_yaml(cls, content: str) -> 'GraphDocument':
+        """Read the text of a graph file, also one in JSON, as version 0.2.0 and earlier saved it.
+
+        Raises:
+            YAMLError: If the text is not YAML.
+            ValidationError: If it holds something else than a graph.
+        """
+        try:
+            # PyYAML by itself takes JSON's 1e-05 for a text
+            records = json.loads(content)
+        except json.JSONDecodeError:
+            records = yaml.safe_load(content)
+        return cls.model_validate(records)
+
+    def to_yaml(self) -> str:
+        """The text of the graph's file, with a line for each wire and for a node's values."""
+        return yaml.safe_dump(
+            self.model_dump(mode='json', exclude_none=True),
+            sort_keys=False,
+            allow_unicode=True,
+            default_flow_style=None,
+            width=math.inf,
+        )
 
 
 def build_document(graph: Graph, name: str) -> GraphDocument:
