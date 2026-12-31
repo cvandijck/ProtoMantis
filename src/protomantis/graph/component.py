@@ -48,6 +48,8 @@ class Component:
     description: str = ''
     icon: str = 'mdi-function-variant'
     widget: str = ''
+    # What a graph file uses of the component and the library lacks: its id, or some of its ports.
+    missing_names: tuple[str, ...] = ()
 
     def get_input(self, name: str) -> InputPort:
         """The input with this name.

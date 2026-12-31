@@ -26,6 +26,7 @@ links at the end of the file.
 - Ctrl+S saves the graph, and in Chrome and Edge it goes to the same file each time: the one you opened, or the one you picked at the first save. Ctrl+Shift+S, or "Save as…", picks another. A graph opened from the command line is saved to that file in every browser. Otherwise, Firefox and Safari still download a file per save.
 - A dot after the name of the graph shows that it has changes that are not in a file yet.
 - Undo takes back a new name of the graph.
+- A graph opens when some of its components are missing, such as those of a Python file that is not loaded, or a class that your version of VTK lacks. Their nodes show an error with what is missing, and the rest of the graph runs. They keep their values and wires, also when you save. Before, the whole file was refused.
 
 ### Changed
 - Graphs are saved as YAML, which is easier to read, edit and compare: a wire is one line, and so are the values of a node. JSON files from earlier versions still open, and Ctrl+S keeps them JSON.
