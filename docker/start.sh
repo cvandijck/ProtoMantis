@@ -11,4 +11,4 @@ rm -f /home/app/run/apache.pid
 python -m protomantis.app.ui.splash www/index.html /home/app/run/index.html
 
 apache2 -f /app/docker/apache.conf
-exec python -m wslink.launcher /app/docker/launcher.json
+exec python /app/docker/launcher.py /app/docker/launcher.json
