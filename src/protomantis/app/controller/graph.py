@@ -164,6 +164,11 @@ class GraphController:
             node = self._graph.get_node(node_id)
             node.x, node.y = position['x'], position['y']
         self._update_document_state()
+        # The browser that moved them has them there already, but not the next one to load the page
+        if self._sync_canvas is not None:
+            self._sync_canvas(
+                self._graph.nodes, self._graph.wires, list(self._state.data.selected_ids)
+            )
 
     def set_input(self, node_id: str, input_name: str, value: Any) -> None:
         """Type a value into an input; ``None`` or an empty text brings back the default."""
