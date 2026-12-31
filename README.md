@@ -34,7 +34,7 @@ For the latest changes, run it from a clone of this repository:
 
 ```console
 uv run protomantis                                         # opens http://localhost:8080
-uv run protomantis graph.json                              # opens a saved graph
+uv run protomantis graph.yaml                              # opens a saved graph
 uv run protomantis --components examples/my_components.py  # adds your own components
 ```
 

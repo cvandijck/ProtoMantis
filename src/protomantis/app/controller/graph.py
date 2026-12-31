@@ -5,6 +5,7 @@ from collections.abc import Callable
 from typing import Any
 
 from pydantic import ValidationError
+from yaml import YAMLError
 
 from protomantis.app.controller.view import ViewController
 from protomantis.app.examples import load_example
@@ -208,8 +209,8 @@ class GraphController:
     def open_document(self, content: str) -> None:
         """Open a graph from the text of its file."""
         try:
-            document = GraphDocument.model_validate_json(content)
-        except ValidationError as error:
+            document = GraphDocument.from_yaml(content)
+        except (YAMLError, ValidationError) as error:
             LOGGER.info('Not a graph file: %s', error)
             self._report("Can't open the file: it is not a ProtoMantis graph")
             return
@@ -229,7 +230,7 @@ class GraphController:
 
     def serialize_document(self) -> str:
         """The text of the open graph's file."""
-        return self._build_document().model_dump_json(indent=2, exclude_none=True)
+        return self._build_document().to_yaml()
 
     def _build_document(self) -> GraphDocument:
         return build_document(graph=self._graph, name=self._state.data.name)

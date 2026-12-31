@@ -11,6 +11,7 @@ links at the end of the file.
 ### Added
 
 ### Changed
+- Graphs are saved as YAML, which is easier to read, edit and compare: a wire is one line, and so are the values of a node. JSON files from earlier versions still open.
 
 ### Deprecated
 

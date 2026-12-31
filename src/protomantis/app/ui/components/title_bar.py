@@ -84,7 +84,7 @@ class TitleBar(v3.VAppBar):
         html.Input(
             ref=_FILE_INPUT_REF,
             type='file',
-            accept='.json',
+            accept='.yaml,.yml,.json',
             classes='title-bar__file',
             change='utils.protomantis.openFile($event)',
         )

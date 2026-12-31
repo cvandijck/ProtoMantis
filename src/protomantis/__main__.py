@@ -42,7 +42,12 @@ def build_parser() -> argparse.ArgumentParser:
         prog='protomantis',
         description='Visual, node-based design of geometry in Python',
     )
-    parser.add_argument('graph', type=Path, nargs='?', help='Graph file (.json) to open')
+    parser.add_argument(
+        'graph',
+        type=Path,
+        nargs='?',
+        help='Graph file to open (.yaml or .json)',
+    )
     parser.add_argument(
         '--components',
         type=Path,

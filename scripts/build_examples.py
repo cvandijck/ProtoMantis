@@ -153,8 +153,7 @@ def main() -> None:
         ('Wave through NumPy', build_wave()),
     ):
         document = build_document(graph=graph, name=name)
-        content = document.model_dump_json(indent=2, exclude_none=True)
-        (folder / f'{name}.json').write_text(f'{content}\n', encoding='utf-8')
+        (folder / f'{name}.yaml').write_text(document.to_yaml(), encoding='utf-8')
 
 
 if __name__ == '__main__':
