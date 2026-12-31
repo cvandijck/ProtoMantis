@@ -360,11 +360,10 @@ body {
 }
 
 .title-bar__unsaved {
-    /* In the margin before the name, which stays where it is */
     flex: none;
     width: var(--size-unsaved-dot);
     height: var(--size-unsaved-dot);
-    margin-inline: calc(-1 * var(--size-unsaved-dot) - var(--space-sm)) var(--space-sm);
+    margin-inline-end: var(--space-lg);
     border-radius: 50%;
     background: var(--color-text-muted);
 }
@@ -385,10 +384,13 @@ body {
         display: none;
     }
 
+    .title-bar__unsaved {
+        margin-inline: var(--space-md);
+    }
+
     .title-bar__name {
         flex: 0 1 var(--width-name-input);
         min-width: 0;
-        margin-inline-start: var(--space-md);
         text-overflow: ellipsis;
     }
 }

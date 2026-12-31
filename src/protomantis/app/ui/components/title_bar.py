@@ -38,8 +38,9 @@ class TitleBar(v3.VAppBar):
                 )
             v3.VToolbarTitle(TITLE)
             html.Span(
-                v_show=(graph.has_unsaved_changes,),
                 classes='title-bar__unsaved',
+                # Keeps its room while hidden, so that the name stays in place
+                style=(f"{{ visibility: {graph.has_unsaved_changes} ? 'visible' : 'hidden' }}",),
                 raw_attrs=['title="Unsaved changes"', 'role="img"', 'aria-label="Unsaved changes"'],
             )
             html.Input(
