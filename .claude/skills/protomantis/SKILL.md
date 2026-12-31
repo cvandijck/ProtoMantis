@@ -34,7 +34,7 @@ All paths are under `src/protomantis/` unless noted.
 | VTK errors as exceptions | `vtk/errors.py` |
 | The app: composition, settings (`PROTOMANTIS_*`), shared state | `app/app.py`, `app/config.py`, `app/state.py` |
 | Edits of the graph; the camera and the theme | `app/controller/graph.py`, `app/controller/view.py` |
-| Undo and redo | `app/history.py` |
+| Undo and redo; the file that each graph is saved to (`GraphFile`) | `app/history.py` |
 | Nodes as the browser gets them; previews as actors | `app/node_view.py`, `app/scene.py` |
 | Page, widgets, styles, browser script | `app/ui/layout.py`, `app/ui/components/`, `app/ui/assets/` |
 | The splash screen, and the screen for a closed connection | `app/ui/splash.py` |
