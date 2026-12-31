@@ -9,6 +9,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
 
+import numpy as np
+from vtkmodules.vtkCommonCore import vtkVersion
+
 from protomantis.components import inputs
 from protomantis.components.numpy_components import CATEGORY as NUMPY_CATEGORY
 from protomantis.components.numpy_components import ICON as NUMPY_ICON
@@ -56,7 +59,7 @@ class ComponentLibrary:
         """
         if component_id not in self._components:
             if component_id not in self._builders:
-                raise KeyError(f'there is no component {component_id!r}')
+                raise KeyError(_describe_missing_component(component_id))
             self._components[component_id] = self._builders[component_id]()
         return self._components[component_id]
 
@@ -95,6 +98,19 @@ class ComponentLibrary:
         for component in components:
             self.add_component(component)
         return len(components)
+
+
+def _describe_missing_component(component_id: str) -> str:
+    """Say what is missing, and what to do about it for a component of a person's own file."""
+    source, _, name = component_id.partition('.')
+    if source == 'user':
+        file_name = name.partition('.')[0]
+        return f'{name} is missing: is {file_name}.py loaded, with --components?'
+    if source == 'vtk':
+        return f'{name} is not in VTK {vtkVersion.GetVTKVersion()}'
+    if source == 'numpy':
+        return f'{component_id} is not in NumPy {np.__version__}'
+    return f'There is no component {component_id}'
 
 
 def load_module_from_file(path: Path) -> ModuleType:

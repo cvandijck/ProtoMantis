@@ -26,7 +26,7 @@ VTK has hundreds of sources and filters, and more with each release. NumPy has h
 
 ## Consequences
 
-- Upgrading VTK brings its new classes, and can rename or remove components that saved graphs use.
+- Upgrading VTK brings its new classes, and can rename or remove components that saved graphs use. Such a graph still opens: a stand-in keeps the node's values and wires, and shows what is missing.
 - Names, defaults and messages are those of VTK. Other methods outside `Set`/`Get` pairs are out of reach.
 - Another order of moving and turning takes two `vtkTransformFilter` nodes in a row, or a 4 × 4 matrix.
 - Classes that only measure, such as `vtkMassProperties`, are left out, as they have no output.
