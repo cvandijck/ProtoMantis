@@ -2,7 +2,7 @@
 // calls it with the names of the state keys and server triggers; templates reach it through
 // `utils.protomantis`.
 function setupProtoMantis(config) {
-    const { keys, triggers, canvasRef, accents, maxResults } = config;
+    const { keys, triggers, canvasRef, fileInputRef, accents, maxResults } = config;
     const { themeStorageKey, accentStorageKey, graphStorageKey } = config;
     const trame = window.trame;
     const getCanvas = () => trame.refs[canvasRef];
@@ -319,12 +319,20 @@ function setupProtoMantis(config) {
         if (event.key === 'Escape') {
             closeSearch();
         }
+        const key = event.key.toLowerCase();
+        const hasModifier = event.ctrlKey || event.metaKey;
+        if (hasModifier && key === 's') {
+            // Also while typing: the browser would save the page
+            event.preventDefault();
+            if (!event.repeat) {
+                saveFile(event.shiftKey);
+            }
+            return;
+        }
         // Typing in a field keeps the browser's own keys
         if (event.target.closest('input, textarea, [contenteditable], .v-overlay')) {
             return;
         }
-        const key = event.key.toLowerCase();
-        const hasModifier = event.ctrlKey || event.metaKey;
         if (key === 'delete' || key === 'backspace') {
             removeSelection();
         } else if (hasModifier && (key === 'y' || (key === 'z' && event.shiftKey))) {
@@ -344,24 +352,120 @@ function setupProtoMantis(config) {
 
     // ── Files ────────────────────────────────────────────────────────────────────────────────
 
-    async function openFile(event) {
+    // Files of this page that the browser can write to again, by the id that the server gives them.
+    // Only Chrome and Edge have them, on localhost and HTTPS; elsewhere a save is a download.
+    const canWriteFiles = 'showSaveFilePicker' in window;
+    const fileHandles = {};
+    const yamlTypes = { description: 'ProtoMantis graph', accept: { 'application/yaml': ['.yaml', '.yml'] } };
+    const jsonTypes = { description: 'Graph from an earlier version', accept: { 'application/json': ['.json'] } };
+
+    async function openFile() {
+        if (!canWriteFiles) {
+            trame.refs[fileInputRef].click();
+            return;
+        }
+        try {
+            const accept = { ...yamlTypes.accept, ...jsonTypes.accept };
+            const [handle] = await window.showOpenFilePicker({
+                id: 'graph',
+                types: [{ ...yamlTypes, accept }],
+            });
+            const fileId = await openGraph(await handle.getFile());
+            if (fileId) {
+                fileHandles[fileId] = handle;
+            }
+        } catch (error) {
+            reportFileError(error, "Can't open the file");
+        }
+    }
+
+    async function openInputFile(event) {
         const input = event.target;
-        const file = input.files[0];
-        if (file) {
-            const content = await file.text();
-            await trame.trigger(triggers.openDocument, [content]);
-            fitNewGraph();
+        if (input.files[0]) {
+            await openGraph(input.files[0]);
         }
         // So that the same file can be opened again
         input.value = '';
     }
 
-    async function saveFile(name) {
-        const content = await trame.trigger(triggers.serializeDocument);
-        const stem = name.replace(/[^\w.-]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
-        const url = URL.createObjectURL(new Blob([content], { type: 'application/yaml' }));
-        downloadUrl(url, `${stem || 'graph'}.yaml`);
-        URL.revokeObjectURL(url);
+    async function openGraph(file) {
+        const fileId = await trame.trigger(triggers.openDocument, [await file.text()]);
+        if (fileId) {
+            fitNewGraph();
+        }
+        return fileId;
+    }
+
+    let isSaving = false;
+
+    // Save to the graph's file, or to one that the user picks: at the first save, and for Save as.
+    async function saveFile(isNewFile = false) {
+        if (isSaving) {
+            return;
+        }
+        isSaving = true;
+        try {
+            // Finish what is being typed, so that the file has it
+            document.activeElement?.blur();
+            const fileId = trame.state.get(keys.fileId);
+            const stem = document
+                .querySelector('.title-bar__name')
+                .value.replace(/[^\w.-]+/g, '-')
+                .replace(/^[-.]+|[-.]+$/g, '');
+            const fileName = `${stem || 'graph'}.yaml`;
+
+            if (trame.state.get(keys.hasPath) && !isNewFile) {
+                await waitForInputs();
+                await trame.trigger(triggers.saveToPath);
+            } else if (canWriteFiles) {
+                // Before anything slow: the browser shows its dialogs only right after a key or click
+                const handle =
+                    (!isNewFile && fileHandles[fileId]) ||
+                    (await window.showSaveFilePicker({
+                        id: 'graph',
+                        suggestedName: fileName,
+                        types: [yamlTypes],
+                    }));
+                if ((await handle.requestPermission({ mode: 'readwrite' })) !== 'granted') {
+                    showMessage(`Not saved: the browser may not write to ${handle.name}`);
+                    return;
+                }
+                await waitForInputs();
+                const content = await trame.trigger(triggers.serializeDocument, [handle.name]);
+                const writable = await handle.createWritable();
+                await writable.write(content);
+                await writable.close();
+                fileHandles[fileId] = handle;
+                await trame.trigger(triggers.confirmSaved, [fileId, content]);
+                showMessage(`Saved to ${handle.name}`);
+            } else {
+                await waitForInputs();
+                const content = await trame.trigger(triggers.serializeDocument, [fileName]);
+                const url = URL.createObjectURL(new Blob([content], { type: 'application/yaml' }));
+                downloadUrl(url, fileName);
+                URL.revokeObjectURL(url);
+                await trame.trigger(triggers.confirmSaved, [fileId, content]);
+            }
+        } catch (error) {
+            reportFileError(error, "Can't save the file");
+        } finally {
+            isSaving = false;
+        }
+    }
+
+    function reportFileError(error, text) {
+        // The user closed the browser's dialog
+        if (error.name !== 'AbortError') {
+            showMessage(`${text}: ${error.message}`);
+        }
+    }
+
+    // Until the values that were just typed or dragged are on their way to the server. Trame sends a
+    // trigger with arguments a moment later than one without, so there is always a wait.
+    async function waitForInputs() {
+        do {
+            await new Promise((resolve) => setTimeout(resolve, 20));
+        } while (runningInputs.size);
     }
 
     // The canvas is read right after a render, in the same task: WebGL clears it once shown.
@@ -512,6 +616,7 @@ function setupProtoMantis(config) {
         addSearchedNode,
         applyAccent,
         buildSector,
+        canWriteFiles,
         closeSearch,
         fitCanvas,
         fitNewGraph,
@@ -523,6 +628,7 @@ function setupProtoMantis(config) {
         onWireMoveEnd,
         onWireMoveStart,
         openFile,
+        openInputFile,
         openSearch,
         parseNumber,
         pickUpWire,

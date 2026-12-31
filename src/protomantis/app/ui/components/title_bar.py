@@ -8,13 +8,13 @@ from protomantis.app.state import AppState
 from protomantis.app.ui.actions import GraphActions
 from protomantis.app.ui.components.action_button import ActionButton
 from protomantis.app.ui.scripts import (
+    FILE_INPUT_REF,
     build_choose_accent_expression,
     build_toggle_theme_expression,
 )
 from protomantis.app.ui.themes import ACCENTS
 
 TITLE = 'ProtoMantis'
-_FILE_INPUT_REF = 'graph_file'
 
 
 class TitleBar(v3.VAppBar):
@@ -37,6 +37,11 @@ class TitleBar(v3.VAppBar):
                     src=(f'utils.protomantis.getLogo({layout.accent})',), alt='', classes='app-logo'
                 )
             v3.VToolbarTitle(TITLE)
+            html.Span(
+                v_show=(graph.has_unsaved_changes,),
+                classes='title-bar__unsaved',
+                raw_attrs=['title="Unsaved changes"', 'role="img"', 'aria-label="Unsaved changes"'],
+            )
             html.Input(
                 classes='bare-input title-bar__name',
                 value=(graph.name,),
@@ -80,13 +85,12 @@ class TitleBar(v3.VAppBar):
                 )
 
     def _build_file_menu(self) -> None:
-        open_file = f"trame.refs['{_FILE_INPUT_REF}'].click()"
         html.Input(
-            ref=_FILE_INPUT_REF,
+            ref=FILE_INPUT_REF,
             type='file',
             accept='.yaml,.yml,.json',
             classes='title-bar__file',
-            change='utils.protomantis.openFile($event)',
+            change='utils.protomantis.openInputFile($event)',
         )
         with v3.VMenu(location='bottom end', offset=4):
             with v3.Template(v_slot_activator='{ props }'):
@@ -100,10 +104,18 @@ class TitleBar(v3.VAppBar):
                     v3.VTooltip(text='Graph files', activator='parent', location='bottom')
             with v3.VCard(flat=True, classes='popup-menu'), v3.VList(density='compact'):
                 v3.VListItem('New', click=self._actions.create_document)
-                v3.VListItem('Open…', click=open_file)
-                v3.VListItem(
-                    'Save', click=f'utils.protomantis.saveFile({self._state.graph.name.name})'
-                )
+                v3.VListItem('Open…', click='utils.protomantis.openFile()')
+                with v3.VListItem('Save', click='utils.protomantis.saveFile()'):
+                    with v3.Template(v_slot_append=True):
+                        html.Span('Ctrl+S', classes='popup-menu__shortcut')
+                # Without files to write to, each save is a new download already
+                with v3.VListItem(
+                    'Save as…',
+                    v_if='utils.protomantis.canWriteFiles',
+                    click='utils.protomantis.saveFile(true)',
+                ):
+                    with v3.Template(v_slot_append=True):
+                        html.Span('Ctrl+Shift+S', classes='popup-menu__shortcut')
                 v3.VDivider(classes='hairline my-1')
                 html.Div('Examples', classes='section-label')
                 for name in list_examples():

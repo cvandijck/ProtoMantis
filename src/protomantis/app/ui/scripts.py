@@ -13,6 +13,7 @@ from protomantis.app.ui.themes import ACCENTS
 
 SCRIPT_PATH = ASSETS_PATH / 'js' / 'protomantis.js'
 CANVAS_REF = 'graph_canvas'
+FILE_INPUT_REF = 'graph_file'
 THEME_STORAGE_KEY = 'protomantis.theme'
 ACCENT_STORAGE_KEY = 'protomantis.accent'
 GRAPH_STORAGE_KEY = 'protomantis.graph'
@@ -29,6 +30,8 @@ def build_script(server: Server, state: AppState, actions: GraphActions) -> clie
             'search': state.graph.name.search,
             'searchQuery': state.graph.name.search_query,
             'selectedIds': state.graph.name.selected_ids,
+            'fileId': state.graph.name.file_id,
+            'hasPath': state.graph.name.has_path,
             'keptDocument': state.graph.name.kept_document,
             'message': state.graph.name.message,
             'hasMessage': state.graph.name.has_message,
@@ -43,10 +46,13 @@ def build_script(server: Server, state: AppState, actions: GraphActions) -> clie
             'openDocument': server.trigger_name(actions.open_document),
             'restoreDocument': server.trigger_name(actions.restore_document),
             'serializeDocument': server.trigger_name(actions.serialize_document),
+            'saveToPath': server.trigger_name(actions.save_to_path),
+            'confirmSaved': server.trigger_name(actions.confirm_saved),
             'undo': server.trigger_name(actions.undo),
             'redo': server.trigger_name(actions.redo),
         },
         'canvasRef': CANVAS_REF,
+        'fileInputRef': FILE_INPUT_REF,
         'themeStorageKey': THEME_STORAGE_KEY,
         'accentStorageKey': ACCENT_STORAGE_KEY,
         'graphStorageKey': GRAPH_STORAGE_KEY,

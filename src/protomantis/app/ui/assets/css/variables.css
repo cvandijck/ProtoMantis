@@ -33,6 +33,7 @@
         2 * (var(--size-title-bar-btn) / 2 + var(--space-title-bar-end) + 1px) + 1px
     );
     --size-scrollbar: 8px;
+    --size-unsaved-dot: 6px;
     --width-name-input: 220px;
     --width-number-input: 9ch;
     --lines-description: 5;

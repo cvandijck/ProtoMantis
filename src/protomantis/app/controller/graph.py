@@ -2,6 +2,7 @@
 
 import logging
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from pydantic import ValidationError
@@ -9,7 +10,7 @@ from yaml import YAMLError
 
 from protomantis.app.controller.view import ViewController
 from protomantis.app.examples import load_example
-from protomantis.app.history import History
+from protomantis.app.history import GraphFile, History, HistoryStep
 from protomantis.app.node_view import build_node_view
 from protomantis.app.scene import GraphScene
 from protomantis.app.state import AppState
@@ -43,6 +44,7 @@ class GraphController:
         self._evaluator = GraphEvaluator(self._graph)
         self._history = History()
         self._first_document = GraphDocument()
+        self._file = GraphFile(saved_document=self._first_document)
         self._is_restorable = False
         self._sync_canvas: Callable[[list[Node], list[Wire], list[str]], None] | None = None
 
@@ -112,7 +114,7 @@ class GraphController:
 
     def connect(self, connection: dict[str, str]) -> None:
         """Add the wire that a person drew, as the canvas describes it."""
-        previous = self._build_document()
+        previous = self._build_step()
         try:
             wire = self._graph.add_wire(
                 source=connection['source'],
@@ -134,7 +136,7 @@ class GraphController:
         # Another browser may have removed it during the drag
         if old_wire is None:
             return
-        previous = self._build_document()
+        previous = self._build_step()
         try:
             new_wire = self._graph.move_wire(
                 wire_id=wire_id,
@@ -198,11 +200,11 @@ class GraphController:
 
     def undo(self) -> None:
         if self._history.can_undo:
-            self._load_document(self._history.undo(self._build_document()))
+            self._load_step(self._history.undo(self._build_step()))
 
     def redo(self) -> None:
         if self._history.can_redo:
-            self._load_document(self._history.redo(self._build_document()))
+            self._load_step(self._history.redo(self._build_step()))
 
     def create_document(self) -> None:
         self._record()
@@ -213,18 +215,21 @@ class GraphController:
         self._state.data.name = name
         self._update_document_state()
 
-    def open_document(self, content: str) -> None:
-        """Open a graph from the text of its file."""
+    def open_document(self, content: str, path: Path | None = None) -> str | None:
+        """Open a graph from the text of its file; return the id of the file if it is a graph."""
         try:
             document = GraphDocument.from_yaml(content)
         except (YAMLError, ValidationError) as error:
             LOGGER.info('Not a graph file: %s', error)
             self._report("Can't open the file: it is not a ProtoMantis graph")
-            return
-        previous = self._build_document()
-        if self._load_document(document, is_fitted=True):
-            self._history.record(previous)
-            self._update_document_state()
+            return None
+        previous = self._build_step()
+        if not self._load_document(document, is_fitted=True):
+            return None
+        self._file.path = path
+        self._history.record(previous)
+        self._update_document_state()
+        return self._file.id
 
     def open_example(self, name: str) -> None:
         self._record()
@@ -253,19 +258,58 @@ class GraphController:
             return False
         if not self._load_document(document, is_fitted=True):
             return False
+        # Its file is out of reach, and may be older than what was kept
+        self._file.saved_document = GraphDocument()
         self._history.clear()
         self._update_document_state()
         return True
 
-    def serialize_document(self) -> str:
-        """The text of the open graph's file."""
-        return self._build_document().to_yaml()
+    def serialize_document(self, file_name: str = '') -> str:
+        """The text of the open graph's file: YAML, unless the name is that of a JSON file."""
+        document = self._build_document()
+        if file_name.lower().endswith('.json'):
+            return document.model_dump_json(indent=2, exclude_none=True)
+        return document.to_yaml()
+
+    def save_to_path(self) -> None:
+        """Write the graph to the file that the command line named."""
+        path = self._file.path
+        if path is None:
+            return
+        try:
+            path.write_text(self.serialize_document(path.name), encoding='utf-8')
+        except OSError as error:
+            self._report(f"Can't save the file: {error}")
+            return
+        self._file.saved_document = self._build_document()
+        self._update_document_state()
+        self._report(f'Saved to {path.name}')
+
+    def confirm_saved(self, file_id: str, content: str) -> None:
+        """Take note that the browser wrote this text to a file of its own."""
+        # Another browser may have opened another graph meanwhile
+        if file_id != self._file.id:
+            return
+        self._file.saved_document = GraphDocument.from_yaml(content)
+        self._file.path = None
+        self._update_document_state()
 
     def _build_document(self) -> GraphDocument:
         return build_document(graph=self._graph, name=self._state.data.name)
 
+    def _build_step(self) -> HistoryStep:
+        return HistoryStep(document=self._build_document(), file=self._file)
+
+    def _load_step(self, step: HistoryStep) -> None:
+        if self._load_document(step.document):
+            self._file = step.file
+            self._update_document_state()
+
     def _load_document(self, document: GraphDocument, is_fitted: bool = False) -> bool:
-        """Replace the graph by that of a document; return whether the document was valid."""
+        """Replace the graph by that of a document, with a file of its own.
+
+        Returns whether the document was valid.
+        """
         try:
             graph = build_graph(document=document, get_component=self._library.get_component)
         except GraphError as error:
@@ -274,6 +318,7 @@ class GraphController:
         self._graph = graph
         self._evaluator = GraphEvaluator(graph)
         self._state.data.name = document.name
+        self._file = GraphFile(saved_document=self._build_document())
         if is_fitted:
             # Another graph, whose nodes can have the same ids
             self._state.data.unfolded_ids = []
@@ -284,7 +329,7 @@ class GraphController:
     # ── Showing the result ────────────────────────────────────────────────────────────────────
 
     def _record(self, merge_key: str | None = None) -> None:
-        self._history.record(self._build_document(), merge_key=merge_key)
+        self._history.record(self._build_step(), merge_key=merge_key)
 
     def _hide_preview(self, node_id: str) -> None:
         """Hide a node that goes into another: it is a step on the way, not the result."""
@@ -304,8 +349,11 @@ class GraphController:
         state = self._state.data
         state.can_undo = self._history.can_undo
         state.can_redo = self._history.can_redo
-        # A graph that was only looked at does not replace the one that the browser keeps
         document = self._build_document()
+        state.file_id = self._file.id
+        state.has_path = self._file.path is not None
+        state.has_unsaved_changes = document != self._file.saved_document
+        # A graph that was only looked at does not replace the one that the browser keeps
         if state.kept_document or document != self._first_document:
             state.kept_document = document.model_dump_json(exclude_none=True)
 

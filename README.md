@@ -54,6 +54,7 @@ To run it in Docker, with a graph of its own for every browser: [docs/docker.md]
 | See a node's other inputs | Press the row at the bottom of the node; the pin in the Node tab keeps one on the node |
 | Hide or show a result in the 3D view | Press the eye on its node |
 | Delete, duplicate, undo, redo | Delete, Ctrl+D, Ctrl+Z, Ctrl+Shift+Z |
+| Save, save as another file | Ctrl+S, Ctrl+Shift+S |
 
 A list wired into an input that takes one value runs the node once per item: a range of ten numbers into the radius of a sphere gives ten spheres.
 

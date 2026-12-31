@@ -359,6 +359,22 @@ body {
     border-bottom-color: var(--color-outline);
 }
 
+.title-bar__unsaved {
+    /* In the margin before the name, which stays where it is */
+    flex: none;
+    width: var(--size-unsaved-dot);
+    height: var(--size-unsaved-dot);
+    margin-inline: calc(-1 * var(--size-unsaved-dot) - var(--space-sm)) var(--space-sm);
+    border-radius: 50%;
+    background: var(--color-text-muted);
+}
+
+.popup-menu__shortcut {
+    margin-inline-start: var(--space-xl);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
 .title-bar__file {
     display: none;
 }
