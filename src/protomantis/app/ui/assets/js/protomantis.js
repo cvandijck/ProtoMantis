@@ -2,7 +2,8 @@
 // calls it with the names of the state keys and server triggers; templates reach it through
 // `utils.protomantis`.
 function setupProtoMantis(config) {
-    const { keys, triggers, canvasRef, themeStorageKey, accentStorageKey, accents, maxResults } = config;
+    const { keys, triggers, canvasRef, accents, maxResults } = config;
+    const { themeStorageKey, accentStorageKey, graphStorageKey } = config;
     const trame = window.trame;
     const getCanvas = () => trame.refs[canvasRef];
     const getPane = () => document.querySelector('.graph-canvas');
@@ -397,6 +398,58 @@ function setupProtoMantis(config) {
         );
     }
 
+    function showMessage(text) {
+        trame.state.set(keys.message, text);
+        trame.state.set(keys.hasMessage, true);
+    }
+
+    // ── The open graph, which the browser keeps for when the server no longer has it ─────────
+    // The tab's own storage comes first, so that each tab goes on with its own graph; a new tab
+    // goes on with the last one that changed.
+    const restoringStorageKey = `${graphStorageKey}.restoring`;
+
+    function keepGraph(content) {
+        for (const storageName of ['sessionStorage', 'localStorage']) {
+            try {
+                window[storageName].setItem(graphStorageKey, content);
+            } catch {
+                // Storage is off or full: the graph lasts as long as the server
+            }
+        }
+    }
+
+    async function restoreGraph() {
+        let content = null;
+        let hasFailed = false;
+        try {
+            content = sessionStorage.getItem(graphStorageKey) ?? localStorage.getItem(graphStorageKey);
+            hasFailed = localStorage.getItem(restoringStorageKey) !== null;
+            localStorage.removeItem(restoringStorageKey);
+        } catch {
+            // Storage is off: there is nothing to restore
+        }
+        if (!content) {
+            return;
+        }
+        // Such as a graph that crashes VTK: without this, the app would never start again
+        if (hasFailed) {
+            const text = 'Your last graph was left out, as the app stopped on it. Reload to try again.';
+            // The page draws no message that comes while it is being built
+            setTimeout(() => showMessage(text));
+            return;
+        }
+        try {
+            localStorage.setItem(restoringStorageKey, '');
+        } catch {
+            // Full: the graph is restored without this guard
+        }
+        const isRestored = await trame.trigger(triggers.restoreDocument, [content]);
+        localStorage.removeItem(restoringStorageKey);
+        if (isRestored) {
+            fitNewGraph();
+        }
+    }
+
     // ── The handle between the graph and the 3D view ─────────────────────────────────────────
 
     function startResize(event) {
@@ -451,6 +504,8 @@ function setupProtoMantis(config) {
     }
 
     document.addEventListener('keydown', onKeyDown);
+    // Empty until the graph changes, which leaves the kept one alone until it is restored
+    trame.state.watch([keys.keptDocument], (content) => content && keepGraph(content));
 
     trame.utils.protomantis = {
         addNode,
@@ -473,6 +528,7 @@ function setupProtoMantis(config) {
         pickUpWire,
         readAccent: (fallback) => readChoice(accentStorageKey, Object.keys(accents), fallback),
         readTheme: (fallback) => readChoice(themeStorageKey, ['dark', 'light'], fallback),
+        restoreGraph,
         saveFile,
         saveScreenshot,
         searchLibrary,

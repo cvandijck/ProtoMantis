@@ -36,6 +36,8 @@ class GraphState:
     unfolded_ids: list[str] = field(default_factory=list)
     can_undo: bool = False
     can_redo: bool = False
+    # The graph as each browser keeps it for its next visit, or '' until the first change
+    kept_document: str = ''
     # What went wrong with the last edit, for the snackbar
     message: str = ''
     has_message: bool = False

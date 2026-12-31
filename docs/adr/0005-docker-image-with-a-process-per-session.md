@@ -18,7 +18,7 @@ One ProtoMantis process holds one graph (ADR 0003), so everyone who opens it edi
 
 ## Consequences
 
-- A session is a process of about 230 MB, part of it shared with the others, and starts in one or two seconds. Reloading the page starts over.
+- A session is a process of about 230 MB, part of it shared with the others, and starts in one or two seconds. Reloading the page starts a new process, which gets the graph back from the browser (ADR 0003).
 - The image has no login, and a session can read the container's files: a public server needs a proxy with a login in front.
 - `linux/amd64` only.
 - Docker Hub needs an account and a token among the repository's secrets; a release fails when the token has expired.

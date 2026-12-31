@@ -15,6 +15,7 @@ SCRIPT_PATH = ASSETS_PATH / 'js' / 'protomantis.js'
 CANVAS_REF = 'graph_canvas'
 THEME_STORAGE_KEY = 'protomantis.theme'
 ACCENT_STORAGE_KEY = 'protomantis.accent'
+GRAPH_STORAGE_KEY = 'protomantis.graph'
 MAX_SEARCH_RESULTS = 60
 
 _ACTIVE_THEME = '$vuetify.theme.global.name'
@@ -28,6 +29,9 @@ def build_script(server: Server, state: AppState, actions: GraphActions) -> clie
             'search': state.graph.name.search,
             'searchQuery': state.graph.name.search_query,
             'selectedIds': state.graph.name.selected_ids,
+            'keptDocument': state.graph.name.kept_document,
+            'message': state.graph.name.message,
+            'hasMessage': state.graph.name.has_message,
         },
         'triggers': {
             'addNode': server.trigger_name(actions.add_node),
@@ -37,6 +41,7 @@ def build_script(server: Server, state: AppState, actions: GraphActions) -> clie
             'moveWire': server.trigger_name(actions.move_wire),
             'setInput': server.trigger_name(actions.set_input),
             'openDocument': server.trigger_name(actions.open_document),
+            'restoreDocument': server.trigger_name(actions.restore_document),
             'serializeDocument': server.trigger_name(actions.serialize_document),
             'undo': server.trigger_name(actions.undo),
             'redo': server.trigger_name(actions.redo),
@@ -44,6 +49,7 @@ def build_script(server: Server, state: AppState, actions: GraphActions) -> clie
         'canvasRef': CANVAS_REF,
         'themeStorageKey': THEME_STORAGE_KEY,
         'accentStorageKey': ACCENT_STORAGE_KEY,
+        'graphStorageKey': GRAPH_STORAGE_KEY,
         'accents': {
             name: {
                 'colors': accent.model_dump(),

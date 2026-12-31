@@ -42,6 +42,8 @@ class GraphController:
         self._graph = Graph()
         self._evaluator = GraphEvaluator(self._graph)
         self._history = History()
+        self._first_document = GraphDocument()
+        self._is_restorable = False
         self._sync_canvas: Callable[[list[Node], list[Wire], list[str]], None] | None = None
 
     @property
@@ -159,7 +161,7 @@ class GraphController:
         for node_id, position in positions.items():
             node = self._graph.get_node(node_id)
             node.x, node.y = position['x'], position['y']
-        self._update_history_state()
+        self._update_document_state()
 
     def set_input(self, node_id: str, input_name: str, value: Any) -> None:
         """Type a value into an input; ``None`` or an empty text brings back the default."""
@@ -206,6 +208,11 @@ class GraphController:
         self._record()
         self._load_document(GraphDocument(), is_fitted=True)
 
+    def rename_document(self, name: str) -> None:
+        self._record()
+        self._state.data.name = name
+        self._update_document_state()
+
     def open_document(self, content: str) -> None:
         """Open a graph from the text of its file."""
         try:
@@ -217,16 +224,38 @@ class GraphController:
         previous = self._build_document()
         if self._load_document(document, is_fitted=True):
             self._history.record(previous)
-            self._update_history_state()
+            self._update_document_state()
 
     def open_example(self, name: str) -> None:
         self._record()
         self._load_document(load_example(name), is_fitted=True)
 
-    def clear_history(self) -> None:
-        """Make the open graph the first, so that undo does not go back past it."""
+    def start_session(self, is_restorable: bool) -> None:
+        """Make the open graph the first, so that undo does not go back past it.
+
+        ``is_restorable`` tells whether the graph that a browser kept may take its place.
+        """
         self._history.clear()
-        self._update_history_state()
+        self._first_document = self._build_document()
+        self._is_restorable = is_restorable
+        self._state.data.kept_document = ''
+        self._update_document_state()
+
+    def restore_document(self, content: str) -> bool:
+        """Go on with the graph that a browser kept, unless this session has one to go on with."""
+        if not self._is_restorable or self._state.data.kept_document:
+            return False
+        try:
+            document = GraphDocument.model_validate_json(content)
+        except ValidationError as error:
+            LOGGER.info('Not a kept graph: %s', error)
+            self._report("Can't restore your last graph: this version can't read it")
+            return False
+        if not self._load_document(document, is_fitted=True):
+            return False
+        self._history.clear()
+        self._update_document_state()
+        return True
 
     def serialize_document(self) -> str:
         """The text of the open graph's file."""
@@ -271,9 +300,14 @@ class GraphController:
         self._state.data.message = message
         self._state.data.has_message = True
 
-    def _update_history_state(self) -> None:
-        self._state.data.can_undo = self._history.can_undo
-        self._state.data.can_redo = self._history.can_redo
+    def _update_document_state(self) -> None:
+        state = self._state.data
+        state.can_undo = self._history.can_undo
+        state.can_redo = self._history.can_redo
+        # A graph that was only looked at does not replace the one that the browser keeps
+        document = self._build_document()
+        if state.kept_document or document != self._first_document:
+            state.kept_document = document.model_dump_json(exclude_none=True)
 
     def _show(
         self,
@@ -303,7 +337,7 @@ class GraphController:
             ).model_dump(mode='json')
             for node in self._graph.nodes
         }
-        self._update_history_state()
+        self._update_document_state()
         if is_structure_changed and self._sync_canvas is not None:
             self._sync_canvas(self._graph.nodes, self._graph.wires, list(state.selected_ids))
         self._view.update()

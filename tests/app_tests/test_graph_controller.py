@@ -26,7 +26,7 @@ def state(app: App) -> AppState:
 def controller(app: App) -> GraphController:
     controller = app.controller.graph
     controller.open_example('Twisted tower')
-    controller.clear_history()
+    controller.start_session(is_restorable=True)
     return controller
 
 
@@ -108,6 +108,33 @@ def test_saved_graph_opens_again(controller: GraphController, tmp_path: Path):
     assert len(controller.graph) == 0
     controller.open_document(path.read_text(encoding='utf-8'))
     assert controller.serialize_document() == path.read_text(encoding='utf-8')
+
+
+def test_kept_graph_comes_back_in_a_new_session(controller: GraphController, state: AppState):
+    # Looking at the first graph keeps nothing, or it would replace the graph to restore
+    assert state.graph.data.kept_document == ''
+    controller.rename_document('Mine')
+    controller.move_nodes({'n1': {'x': 1.0, 'y': 2.0}})
+    kept_document = state.graph.data.kept_document
+    before = controller.serialize_document()
+
+    controller.open_example('Implicit surface')
+    controller.start_session(is_restorable=True)
+    assert controller.restore_document(kept_document)
+    assert controller.serialize_document() == before
+    assert not state.graph.data.can_undo
+
+
+@pytest.mark.parametrize('is_restorable', [True, False], ids=['changed', 'opened from a file'])
+def test_kept_graph_does_not_replace_a_graph_in_use(
+    controller: GraphController, is_restorable: bool
+):
+    controller.start_session(is_restorable=is_restorable)
+    if is_restorable:
+        controller.toggle_preview('n1')
+    before = controller.serialize_document()
+    assert not controller.restore_document('{"name": "Kept"}')
+    assert controller.serialize_document() == before
 
 
 def test_unfolded_nodes_stay_so_until_another_graph_opens(

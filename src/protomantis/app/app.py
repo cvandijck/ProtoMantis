@@ -38,7 +38,7 @@ class App:
             self.controller.graph.open_example(START_EXAMPLE)
         else:
             self.controller.graph.open_document(graph_path.read_text(encoding='utf-8'))
-        self.controller.graph.clear_history()
+        self.controller.graph.start_session(is_restorable=graph_path is None)
 
     def start(self, host: str, port: int, open_browser: bool) -> None:
         """Serve the app until it is stopped."""

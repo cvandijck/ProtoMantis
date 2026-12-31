@@ -10,7 +10,7 @@ Open <http://localhost:8080>. The image needs no internet access. For your own c
 
 ## Sessions
 
-Every browser tab gets a ProtoMantis process of its own, so people don't edit each other's graphs. Reloading the page starts a new session, on the start graph: save a graph to keep it. A session ends five minutes after its tab closes. One image serves at most 100 sessions at once.
+Every browser tab gets a ProtoMantis process of its own, so people don't edit each other's graphs. Reloading the page starts a new session, which goes on with the graph that the browser kept. Save a graph to use it in another browser. A session ends five minutes after its tab closes. One image serves at most 100 sessions at once.
 
 ## Your own components
 
