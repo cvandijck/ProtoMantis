@@ -33,6 +33,7 @@ links at the end of the file.
 
 ### Fixed
 - Nodes that you moved stay in place when you reload the page. They went back to where they were before the drag, unless another change to the graph came after it.
+- In Docker, a page no longer stays on the splash screen when you open it while the container starts, or while someone else opens or closes the app.
 
 ## [0.2.0] - 2026-12-30
 ### Added

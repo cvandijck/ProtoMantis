@@ -1,5 +1,5 @@
 #!/bin/sh
-# Start Apache and, as the container's main process, the launcher of the sessions.
+# Start the launcher of the sessions, as the container's main process, and Apache.
 set -e
 
 mkdir -p /home/app/run/logs
@@ -10,5 +10,9 @@ rm -f /home/app/run/apache.pid
 # The page opens on the splash screen, in the colors that the container's settings ask for
 python -m protomantis.app.ui.splash www/index.html /home/app/run/index.html
 
-apache2 -f /app/docker/apache.conf
-exec python -m wslink.launcher /app/docker/launcher.json
+# Apache waits for the launcher: a page that gets no session stays on the splash screen
+(
+    until curl --silent --output /dev/null http://127.0.0.1:9000; do sleep 0.1; done
+    exec apache2 -f /app/docker/apache.conf
+) &
+exec python /app/docker/launcher.py /app/docker/launcher.json
