@@ -36,6 +36,10 @@ class GraphState:
     unfolded_ids: list[str] = field(default_factory=list)
     can_undo: bool = False
     can_redo: bool = False
+    # The file that the graph is saved to; the browser has the file itself, unless it has a path
+    file_id: str = ''
+    has_path: bool = False
+    has_unsaved_changes: bool = False
     # The graph as each browser keeps it for its next visit, or '' until the first change
     kept_document: str = ''
     # What went wrong with the last edit, for the snackbar

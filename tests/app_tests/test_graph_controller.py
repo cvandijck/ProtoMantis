@@ -9,6 +9,7 @@ from protomantis.app.app import App
 from protomantis.app.controller.graph import GraphController
 from protomantis.app.examples import EXAMPLES_FOLDER
 from protomantis.app.state import AppState
+from protomantis.graph.document import GraphDocument
 from protomantis.resources import get_resource_path
 
 EXAMPLES = sorted(path.stem for path in get_resource_path(EXAMPLES_FOLDER).glob('*.yaml'))
@@ -135,6 +136,49 @@ def test_kept_graph_does_not_replace_a_graph_in_use(
     before = controller.serialize_document()
     assert not controller.restore_document('{"name": "Kept"}')
     assert controller.serialize_document() == before
+
+
+def test_saving_clears_the_unsaved_changes(controller: GraphController, state: AppState):
+    assert not state.graph.data.has_unsaved_changes
+    controller.toggle_preview('n1')
+    assert state.graph.data.has_unsaved_changes
+    controller.confirm_saved(
+        file_id=state.graph.data.file_id, content=controller.serialize_document()
+    )
+    assert not state.graph.data.has_unsaved_changes
+    controller.undo()
+    assert state.graph.data.has_unsaved_changes
+
+
+def test_undo_goes_back_to_the_file_of_the_graph_before(
+    controller: GraphController, state: AppState
+):
+    """Or saving would write the graph before over the file of the one after."""
+    file_id = state.graph.data.file_id
+    controller.create_document()
+    assert state.graph.data.file_id != file_id
+    controller.undo()
+    assert state.graph.data.file_id == file_id
+
+
+@pytest.mark.parametrize('file_name', ['graph.yaml', 'graph.json'])
+def test_graph_of_the_command_line_saves_to_its_path(
+    controller: GraphController, state: AppState, tmp_path: Path, file_name: str
+):
+    path = tmp_path / file_name
+    controller.open_document(content=controller.serialize_document(file_name), path=path)
+    controller.rename_document('Renamed')
+    controller.save_to_path()
+    assert not state.graph.data.has_unsaved_changes
+    content = path.read_text(encoding='utf-8')
+    assert content.startswith('{') == (path.suffix == '.json')
+    assert GraphDocument.from_yaml(content).name == 'Renamed'
+
+    # Saved as another file: the path is no longer the graph's
+    controller.confirm_saved(file_id=state.graph.data.file_id, content=content)
+    controller.rename_document('Renamed again')
+    controller.save_to_path()
+    assert path.read_text(encoding='utf-8') == content
 
 
 def test_unfolded_nodes_stay_so_until_another_graph_opens(
