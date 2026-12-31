@@ -23,6 +23,8 @@ LOGGER = logging.getLogger(__name__)
 
 # How far a copy lies from its original, on the canvas.
 DUPLICATE_OFFSET = 32.0
+# The most missing components that the message on opening a graph names.
+MAX_REPORTED_NAMES = 3
 
 
 class GraphController:
@@ -329,7 +331,21 @@ class GraphController:
             self._state.data.unfolded_ids = []
         selected_ids = [node_id for node_id in self._state.data.selected_ids if node_id in graph]
         self._show(is_structure_changed=True, selected_ids=selected_ids, is_fitted=is_fitted)
+        if is_fitted:
+            self._report_missing_components()
         return True
+
+    def _report_missing_components(self) -> None:
+        names = list(
+            dict.fromkeys(n for node in self._graph.nodes for n in node.component.missing_names)
+        )
+        if not names:
+            return
+        num_left_out = len(names) - MAX_REPORTED_NAMES
+        text = ', '.join(names[:MAX_REPORTED_NAMES])
+        if num_left_out > 0:
+            text += f' and {num_left_out} more'
+        self._report(f'Missing: {text}. Their values and wires are kept.')
 
     # ── Showing the result ────────────────────────────────────────────────────────────────────
 

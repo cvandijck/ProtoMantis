@@ -104,6 +104,17 @@ def test_file_that_is_no_graph_leaves_the_open_graph(
     assert 'not a ProtoMantis graph' in state.graph.data.message
 
 
+def test_graph_with_a_missing_component_opens(controller: GraphController, state: AppState):
+    controller.open_document("""
+nodes:
+- {id: n1, component: user.my_parts.Gone, x: 0, y: 0, values: {size: 3}}
+- {id: n2, component: vtk.vtkSphereSource, x: 0, y: 0}
+""")
+    assert len(controller.graph) == 2
+    assert 'user.my_parts.Gone' in state.graph.data.message
+    assert not state.graph.data.has_unsaved_changes
+
+
 def test_saved_graph_opens_again(controller: GraphController, tmp_path: Path):
     path = tmp_path / 'graph.yaml'
     path.write_text(controller.serialize_document(), encoding='utf-8')
