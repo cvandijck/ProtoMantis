@@ -37,16 +37,16 @@ class TitleBar(v3.VAppBar):
                     src=(f'utils.protomantis.getLogo({layout.accent})',), alt='', classes='app-logo'
                 )
             v3.VToolbarTitle(TITLE)
-            html.Span(
-                v_show=(graph.has_unsaved_changes,),
-                classes='title-bar__unsaved',
-                raw_attrs=['title="Unsaved changes"', 'role="img"', 'aria-label="Unsaved changes"'],
-            )
             html.Input(
                 classes='bare-input title-bar__name',
                 value=(graph.name,),
                 change=(actions.rename_document, '[$event.target.value]'),
                 raw_attrs=['aria-label="Name of the graph"', 'spellcheck="false"'],
+            )
+            html.Span(
+                v_show=(graph.has_unsaved_changes,),
+                classes='title-bar__unsaved',
+                raw_attrs=['title="Unsaved changes"', 'role="img"', 'aria-label="Unsaved changes"'],
             )
             v3.VSpacer()
             with v3.Template(v_slot_append=True):
