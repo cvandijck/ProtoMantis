@@ -9,24 +9,31 @@ links at the end of the file.
 
 ## [Unreleased]
 ### Added
-- Your browser keeps the open graph after every change. It comes back when you reload the page, open it again later or restart ProtoMantis, also in Docker. A graph file on the command line goes first. The kept graph stays in that one browser: save it to a file to share it or to have a copy.
-- Ctrl+S saves the graph, and in Chrome and Edge it goes to the same file each time: the one you opened, or the one you picked at the first save. Ctrl+Shift+S, or "Save as…", picks another. A graph opened from the command line is saved to that file in every browser. Otherwise, Firefox and Safari still download a file per save.
-- A dot before the name of the graph shows that it has changes that are not in a file yet.
-- Undo takes back a new name of the graph.
-- A graph opens when some of its components are missing, such as those of a Python file that is not loaded, or a class that your version of VTK lacks. Their nodes show an error with what is missing, and the rest of the graph runs. They keep their values and wires, also when you save. Before, the whole file was refused.
 
 ### Changed
-- Graphs are saved as YAML, which is easier to read, edit and compare: a wire is one line, and so are the values of a node. JSON files from earlier versions still open, and Ctrl+S keeps them JSON.
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
-- Nodes that you moved stay in place when you reload the page. They went back to where they were before the drag, unless another change to the graph came after it.
-- In Docker, a page no longer stays on the splash screen when you open it while the container starts, or while someone else opens or closes the app.
 
 ### Security
+
+## [0.3.0] - 2026-12-31
+### Added
+- Your browser keeps the open graph after every change. It comes back when you reload the page, open it again later or restart ProtoMantis, also in Docker. A graph file on the command line goes first. The kept graph stays in that one browser: save it to a file to share it or to have a copy.
+- Ctrl+S saves the graph, and in Chrome and Edge it goes to the same file each time: the one you opened, or the one you picked at the first save. Ctrl+Shift+S, or "Save as…", picks another. A graph opened from the command line is saved to that file in every browser. Otherwise, Firefox and Safari still download a file per save.
+- A dot after the name of the graph shows that it has changes that are not in a file yet.
+- Undo takes back a new name of the graph.
+- A graph opens when some of its components are missing, such as those of a Python file that is not loaded, or a class that your version of VTK lacks. Their nodes show an error with what is missing, and the rest of the graph runs. They keep their values and wires, also when you save. Before, the whole file was refused.
+
+### Changed
+- Graphs are saved as YAML, which is easier to read, edit and compare: a wire is one line, and so are the values of a node. JSON files from earlier versions still open, and Ctrl+S keeps them JSON.
+
+### Fixed
+- Nodes that you moved stay in place when you reload the page. They went back to where they were before the drag, unless another change to the graph came after it.
+- In Docker, a page no longer stays on the splash screen when you open it while the container starts, or while someone else opens or closes the app.
 
 ## [0.2.0] - 2026-12-30
 ### Added
@@ -75,6 +82,7 @@ links at the end of the file.
 ### Fixed
 - On a phone, all buttons of the title bar fit on the screen. The graph, accent and theme buttons fell off it.
 
-[Unreleased]: https://github.com/cvandijck/protomantis/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/cvandijck/protomantis/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/cvandijck/protomantis/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/cvandijck/protomantis/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/cvandijck/protomantis/releases/tag/v0.1.0
